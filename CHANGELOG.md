@@ -4,7 +4,7 @@
 
 ## Instalação com o Downloader
 
-- O código `4526770` leva ao APK oficial da versão 1.3.0-beta.3. Os guias agora apresentam a instalação direta na TV primeiro.
+- O código `3233628` leva ao APK oficial da versão 1.3.0-beta.4, e o `4526770`, ao da 1.3.0-beta.3. Os guias agora apresentam a instalação direta na TV primeiro.
 
 ## 1.3.0-beta.4
 
@@ -34,7 +34,7 @@ Primeira versão pública. Só foi testada no Fire TV Stick de 3ª geração, co
 
 ## Installing with Downloader
 
-- Code `4526770` points to the official 1.3.0-beta.3 APK. The guides now show how to install directly on the TV first.
+- Code `3233628` points to the official 1.3.0-beta.4 APK, and `4526770` to the 1.3.0-beta.3 one. The guides now show how to install directly on the TV first.
 
 ## 1.3.0-beta.4
 
