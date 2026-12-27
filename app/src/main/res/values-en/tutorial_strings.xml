@@ -48,7 +48,7 @@
     <string name="tutorial_token">Copy the API Read Access Token</string>
     <string name="tutorial_token_text">The long code. The API Key does not work here</string>
     <string name="tutorial_paste">Paste it from your phone</string>
-    <string name="tutorial_paste_text">The Amazon Fire TV app types on the TV</string>
+    <string name="tutorial_paste_text">Scan the local QR code and paste the token on your phone</string>
     <string name="tutorial_enter_token">Enter the token</string>
     <string name="tutorial_connected">The catalog is on</string>
     <string name="tutorial_connected_text">TMDB is already connected on this TV. If you want to go further, there are two more options in Settings, under Catalog.</string>

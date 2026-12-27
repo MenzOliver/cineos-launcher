@@ -128,10 +128,10 @@ class TutorialActivity : CinemaActivity() {
         val first = when {
             step == Step.WELCOME -> action(R.string.tutorial_start) { go(1) }
             step == Step.READY || alone && ready -> action(R.string.tutorial_done) { leave() }
-            step == Step.CATALOG && !connected -> action(R.string.tutorial_enter_token) {
+            step == Step.CATALOG && !connected -> action(R.string.pairing_choose) {
                 setup.configure { scope.launch {
                     connected = repository.configured()
-                    show()
+                    if (connected && !alone) go(1) else show()
                 } }
             }.also {
                 tv.icon(it, R.drawable.ic_key_round)
@@ -154,8 +154,8 @@ class TutorialActivity : CinemaActivity() {
 
         panel.removeAllViews()
         if (step == Step.CATALOG && !connected) tv.add(panel, tv.row().apply {
-            addView(tv.image(ImageView.ScaleType.FIT_CENTER).apply { setImageResource(R.drawable.qr_tmdb) }, LinearLayout.LayoutParams(tv.px(112), tv.px(112)))
-            addView(phrase(R.string.tutorial_scan, R.string.tutorial_scan_text), LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = tv.px(Gap.CARD) })
+            addView(tv.image(ImageView.ScaleType.CENTER_INSIDE).apply { setImageResource(R.drawable.ic_smartphone) }, LinearLayout.LayoutParams(tv.px(72), tv.px(72)))
+            addView(phrase(R.string.pairing_title, R.string.pairing_tutorial_hint), LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = tv.px(Gap.CARD) })
         })
         for (hint in if (ready) MORE else step.hints) tv.add(panel, line(hint), if (panel.childCount == 0) 0 else Gap.CARD)
         words.accessibilityPaneTitle = getString(step.title)

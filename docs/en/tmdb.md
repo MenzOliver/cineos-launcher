@@ -22,18 +22,19 @@ The same page now shows two codes. CineOS uses the **API Read Access Token**, th
 
 The token gives access to TMDB in your name. Do not publish it or send it to anyone.
 
-## 3. Enter it on the TV
+## 3. Pair the TV with your phone
 
-The first time, the tutorial has a button for this. Later, go up to the bar at the top of CineOS, open the **clock** and choose **Settings → Catalog → TMDB token**. While there is no token, the sample titles also have a **Set up TMDB** button. Fill in the field and choose **Connect**. The token is long, so it is worth avoiding the keyboard on the screen:
+For the QR pairing candidate, choose **Connect TMDB → Use QR code** in the first-run tutorial, or open the clock at the top of the screen and go to **Settings → Catalog → TMDB token**. The sample-title screen also opens setup.
 
-- **From your phone.** The **Amazon Fire TV** app, for Android and iPhone, has a keyboard. Copy the token on the phone, leave the field open on the TV and paste it.
-- **From your computer.** If you installed through ADB, leave the field open on the TV and send the token:
+1. Connect your phone to the same trusted home network as the TV.
+2. Scan the QR code shown by CineOS. It opens a page hosted temporarily on the TV itself, with a link to TMDB's own account/API page.
+3. Copy the API Read Access Token from TMDB (not the shorter API Key). Return to the pairing page, paste the token, and choose **Connect TV**.
+4. CineOS verifies and stores the token encrypted on the TV, then closes the pairing server. You can close the phone page.
 
-  ```sh
-  adb shell input text 'PASTE_THE_TOKEN_HERE'
-  ```
+The QR expires in five minutes and is valid for one successful pairing. The local HTTP connection is not encrypted, so do not use it on guest or public Wi-Fi. Never enter your TMDB password on the pairing page.
 
-CineOS checks the token right away and stores it encrypted on the TV. It stays there when you update the app.
+If your network blocks phone-to-TV connections or you cannot scan the QR, choose **Enter manually** instead. You can use the TV keyboard or the official Amazon Fire TV remote app's keyboard. Do not put the token in chat or shell history.
+
 
 ## Optional: your TMDB account
 

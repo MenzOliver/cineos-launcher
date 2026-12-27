@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pairing_title">Connect with your phone</string>
+    <string name="pairing_choose">Connect TMDB</string>
+    <string name="pairing_options">Use your phone on the same trusted home network instead of typing the token with the remote. The local HTTP connection is not encrypted.</string>
+    <string name="pairing_phone">Use QR code</string>
+    <string name="pairing_manual">Enter manually</string>
+    <string name="pairing_scan">Scan this QR code with your phone camera and follow the instructions.</string>
+    <string name="pairing_warning">Trusted home network only. Local HTTP is not encrypted. Never enter your TMDB password.</string>
+    <string name="pairing_countdown">Expires in %1$d:%2$02d</string>
+    <string name="pairing_expired">Pairing ended. Start another QR code if needed.</string>
+    <string name="pairing_unavailable">Could not open local pairing. Check that the TV is on your home Wi-Fi or wired network. You can enter the token manually.</string>
+    <string name="pairing_tutorial_hint">Connect with the phone using a QR code or enter the token with the remote.</string>
+</resources>

@@ -59,6 +59,17 @@ Open CineOS from **Your Apps & Channels**. Its tutorial helps you choose your la
 
 To revisit it, go to **Settings → Tutorial** through the clock at the top of the screen. Optionally, [Home on Fire](https://github.com/toolicious/home-on-fire) can redirect the Home button on supported Fire OS 7 and 8 devices; it is a separate project.
 
+## Updates with Obtainium
+
+CineOS uses [Obtainium](https://github.com/ImranR98/Obtainium) as its planned update channel. The project's official README has Fire TV installation instructions; the exact notification and installation flow on a physical CineOS test device is not yet verified.
+
+1. Install Obtainium from its official project on your Fire TV, following its Fire TV instructions.
+2. In Obtainium, add the source `https://github.com/MenzOliver/cineos-launcher`.
+3. Leave pre-releases disabled if you want stable versions only. CineOS currently has a beta release; opt into pre-releases **only** if you want to test betas.
+4. When an update is available, open Obtainium, download the signed CineOS APK and confirm the in-place installation. Never uninstall your existing CineOS. The same package and signing certificate preserve the library.
+
+You can still install manually from Releases. [Release and local pairing decisions](../release-and-local-pairing-decisions.md).
+
 ## Update or troubleshoot
 
 - Install updates over the previous version. **Do not uninstall first:** uninstalling erases your library.

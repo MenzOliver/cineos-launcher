@@ -22,18 +22,19 @@ A mesma página passa a mostrar dois códigos. O CineOS usa o **API Read Access 
 
 O token dá acesso ao TMDB em seu nome. Não publique nem envie para outras pessoas.
 
-## 3. Cadastrar na TV
+## 3. Parear a TV com o celular
 
-Na primeira vez, o tutorial tem um botão para isso. Depois, suba até a barra do topo do CineOS, abra o **relógio** e escolha **Configurações → Catálogo → Token do TMDB**. Enquanto não há token, os títulos de exemplo também têm o botão **Cadastrar o TMDB**. Preencha o campo e escolha **Conectar**. O token é longo, então vale evitar o teclado da tela:
+Na versão candidata com pareamento, escolha **Conectar TMDB → Usar QR Code** no tutorial inicial, ou abra o relógio no topo da tela e vá em **Configurações → Catálogo → Token do TMDB**. Os títulos de exemplo também abrem a configuração.
 
-- **Pelo celular.** O app **Amazon Fire TV**, no Android e no iPhone, tem um teclado. Copie o token no celular, deixe o campo aberto na TV e cole.
-- **Pelo computador.** Se você já instalou por ADB, deixe o campo aberto na TV e envie o token:
+1. Conecte o celular à mesma rede doméstica confiável da TV.
+2. Escaneie o QR Code do CineOS. Ele abre uma página temporária hospedada na própria TV, com o link para a página oficial de conta/API do TMDB.
+3. Copie o API Read Access Token do TMDB (não a API Key mais curta). Volte à página de pareamento, cole o token e toque em **Conectar TV**.
+4. O CineOS valida e guarda o token cifrado na TV, depois fecha o servidor de pareamento. Você pode fechar a página no celular.
 
-  ```sh
-  adb shell input text 'COLE_O_TOKEN_AQUI'
-  ```
+O QR expira em cinco minutos e vale para um único pareamento bem-sucedido. A conexão HTTP local não é criptografada; não use em Wi-Fi público ou de visitantes. Nunca digite a senha do TMDB na página de pareamento.
 
-O CineOS testa o token na hora e o guarda cifrado na TV. Se você atualizar o app, ele continua lá.
+Se a rede bloquear a comunicação entre celular e TV, ou se você não conseguir escanear o QR, escolha **Digitar manualmente**. Use o teclado da TV ou o teclado do aplicativo oficial Amazon Fire TV. Não cole o token em chats nem no histórico do terminal.
+
 
 ## Opcional: sua conta do TMDB
 

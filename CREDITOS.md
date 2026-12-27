@@ -5,6 +5,7 @@
 | [Inter](https://github.com/rsms/inter), a fonte da interface | The Inter Project Authors | [SIL OFL 1.1](app/src/main/assets/licenses/Inter-OFL.txt) |
 | [Lucide](https://lucide.dev), os ícones | Lucide Contributors | [ISC](app/src/main/assets/licenses/Lucide-ISC.txt) |
 | [kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines) e a biblioteca padrão do Kotlin | JetBrains e colaboradores | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
+| [ZXing](https://github.com/zxing/zxing), geração de QR Code | ZXing contributors | [Apache 2.0](app/src/main/assets/licenses/ZXing-Apache-2.0.txt) |
 | [Gradle Wrapper](https://github.com/gradle/gradle), usado para compilar | Gradle e colaboradores | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
 
 A licença MIT vale para o código e as artes feitas para o CineOS. Ela não cobre os itens acima nem as marcas de terceiros.

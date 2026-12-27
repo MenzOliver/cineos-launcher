@@ -68,7 +68,7 @@ internal class TmdbRepository private constructor(private val context: Context) 
     private var deferredError = CatalogError.RATE_LIMIT
     @Volatile private var imageConfig: JSONObject? = null
 
-    suspend fun updateToken(value: String?): CatalogError? = withContext(Dispatchers.IO) {
+    suspend fun updateToken(value: String?, commitGuard: ((() -> Boolean) -> Boolean)? = null): CatalogError? = withContext(Dispatchers.IO) {
         requestLock.withLock {
             if (value != null) {
                 if (!isTokenFormatValid(value)) return@withLock CatalogError.INVALID_TOKEN
@@ -87,14 +87,19 @@ internal class TmdbRepository private constructor(private val context: Context) 
                     return@withLock CatalogError.CONNECTION
                 }
             }
-            if (!tokenStore.write(value)) return@withLock CatalogError.SECURE_STORAGE
-            token = value
-            tokenLoaded = true
-            cooldown = 0
-            imageConfig = null
-            // Whoever takes the token away later starts again from the examples.
-            if (value != null) Examples.hide(context, false)
-            null
+            coroutineContext.ensureActive()
+            val persist = {
+                if (!tokenStore.write(value)) false else {
+                    token = value
+                    tokenLoaded = true
+                    cooldown = 0
+                    imageConfig = null
+                    // Whoever takes the token away later starts again from the examples.
+                    if (value != null) Examples.hide(context, false)
+                    true
+                }
+            }
+            if (!(commitGuard?.invoke(persist) ?: persist())) CatalogError.SECURE_STORAGE else null
         }
     }
 

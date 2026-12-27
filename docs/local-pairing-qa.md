@@ -1,0 +1,30 @@
+# Local TMDB pairing: verification plan
+
+Implementation candidate only. No public release or real TMDB credential is included in this branch.
+
+## Automated checks
+
+The local HTTP server tests use only fake credentials and a loopback address. They exercise the browser form, wrong URL, wrong host and origin, validation failure, successful one-time commit and replay, expiry, network loss and cancellation during validation. The Android application is built separately; JVM tests do not prove TV lifecycle, QR-camera scanning, or Android Keystore behavior.
+
+## Physical Fire TV + phone
+
+Use an isolated candidate, not the daily installation. Build with gradlew :app:assembleDebug -PisolatedPairingTest=true to get CineOS QR Test (package io.github.menzoliver.cineos.pairingtest) alongside existing installs. Record the candidate commit and APK hash. Never uninstall the personal CineOS or expose tokens in screenshots or logs.
+
+1. Confirm both devices are on the same trusted home LAN, start pairing from the catalog tutorial and Settings, scan the QR on an Android and/or iOS browser, and check the page is readable. Cancel or wait five minutes and confirm the URL no longer works. Start again, turn off the TV network or background the app, and confirm the server closes.
+2. With an existing **user-owned API Read Access Token**, submit a wrong token first, then the real one. Confirm the TV advances automatically, the phone confirms success, the old QR is dead, the real catalog loads, examples disappear, and the token survives app restart. Check that an update does not erase library or settings. The tester enters their credential only in the local page, never in chat or screenshots.
+3. Separately, ask a willing nontechnical person with a phone but no API token to obtain one through the official TMDB site (without a PC), following the page. TMDB says API registration is not optimized for mobile, so this is a separate cold-start usability test. Record where help is needed, without collecting personal credentials. Existing-token pairing success does not establish phone-only registration success.
+4. Verify manual token entry and fictional demo catalog still work when QR pairing is unavailable.
+5. Install [Obtainium](https://github.com/ImranR98/Obtainium) on the supported Fire TV. A stable-only source should not offer the current beta; only opt in to prereleases for beta testing. Verify notification, remote navigation, the actual in-place update and data retention. Do not change release visibility, tags, signature or the currently public APK as part of these tests.
+
+## Public release gate
+
+The signed candidate and physical verification are pending until performed and approved. No silent updates are promised; no shared token, proxy, remote relay or new backend is introduced. HTTP pairing is not encrypted, even on the LAN.
+
+
+## Local verification, 2026-12-27
+
+- Debug APK build: PASS. Isolated debug APK build: PASS.
+- JVM suite: 6 tests, 0 failures, 0 errors, including concurrent submissions and QR encoding/decoding.
+- Isolated package: io.github.menzoliver.cineos.pairingtest, label CineOS QR Test (both languages).
+- Isolated APK: 8,308,242 bytes; SHA-256 AA611CD4DE7E898FA1FE73045CB4786ACC77EE2CB9C67BCFF250556D0B851EFF.
+- Physical Fire TV and phone, real TMDB catalog, cold-start mobile registration, and Obtainium physical update remain untested. No release or existing installation changed.
