@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog">Library</string>
+    <string name="catalog_movies">Movies</string>
+    <string name="catalog_series">Series</string>
+    <string name="catalog_search">Search</string>
+    <string name="catalog_back">Back</string>
+    <string name="catalog_loading">Loading catalog…</string>
+    <string name="catalog_empty">Nothing on this page.</string>
+    <string name="catalog_no_overview">No synopsis available.</string>
+    <string name="catalog_minutes">%1$d min</string>
+    <string name="catalog_seasons">Seasons</string>
+    <string name="catalog_season_number">Season %1$d</string>
+    <string name="catalog_episode_number">Episode %1$d</string>
+    <string name="catalog_episode_label">%1$d. %2$s</string>
+    <string name="tmdb_configure">TMDB token</string>
+    <string name="tmdb_token_hint">API read access token</string>
+    <string name="tmdb_token_help">Copy the API Read Access Token from the settings of your account on the TMDB website.</string>
+    <string name="tmdb_connect">Connect</string>
+    <string name="tmdb_remove">Remove token</string>
+    <string name="tmdb_removed">Token removed from this TV.</string>
+    <string name="tmdb_connecting">Checking access to TMDB…</string>
+    <string name="tmdb_connected">TMDB connected.</string>
+    <string name="tmdb_missing_token">Set up TMDB to load movies and series.</string>
+    <string name="tmdb_invalid_token">TMDB refused the token. Check the read access token in your account settings.</string>
+    <string name="tmdb_token_format">Paste the whole API Read Access Token.</string>
+    <string name="tmdb_rate_limit">TMDB limited the requests. Wait a moment and try again.</string>
+    <string name="tmdb_offline">No connection to TMDB. Check the network and try again.</string>
+    <string name="tmdb_service_error">TMDB did not return this data. Try again later.</string>
+    <string name="tmdb_storage_error">The TV could not save the token. Try to connect again.</string>
+</resources>

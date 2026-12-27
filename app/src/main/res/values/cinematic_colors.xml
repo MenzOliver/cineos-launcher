@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="cinema_surface">#17130E</color>
+    <color name="cinema_surface_low">#1F1B16</color>
+    <color name="cinema_surface_card">#231F19</color>
+    <color name="cinema_surface_high">#2E2923</color>
+    <color name="cinema_surface_highest">#39342E</color>
+    <color name="cinema_on_surface">#EBE1D8</color>
+    <color name="cinema_on_surface_variant">#D3C4B3</color>
+    <color name="cinema_inverse">#35302A</color>
+    <color name="cinema_outline">#4F4538</color>
+    <color name="cinema_primary">#F2BE71</color>
+</resources>

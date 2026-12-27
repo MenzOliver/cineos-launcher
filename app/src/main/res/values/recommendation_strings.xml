@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt-rBR">
+    <string name="mood_personal">Para mim</string>
+    <string name="mood_surprise">Surpreenda-me</string>
+    <string name="mood_nostalgic">Algo nostálgico</string>
+    <string name="mood_relax">Algo para relaxar</string>
+    <string name="mood_short">Um filme curto</string>
+    <string name="mood_adventure">Uma grande aventura</string>
+    <string name="mood_rewatch">Rever filmes</string>
+    <string name="reason_rated">Sua nota: %1$s.</string>
+    <string name="reason_history">Filme do seu histórico.</string>
+    <string name="reason_nostalgic">Estreou há pelo menos 20 anos.</string>
+    <string name="reason_relax">Comédia, família ou animação.</string>
+    <string name="reason_length">Duração de %1$d min.</string>
+    <string name="reason_short">Filme de até 100 min.</string>
+    <string name="reason_adventure">Do gênero aventura.</string>
+    <string name="reason_genre">Gênero de interesse: %1$s.</string>
+    <string name="reason_actor">Com %1$s, do seu perfil.</string>
+    <string name="reason_director">Direção de %1$s, do seu perfil.</string>
+    <string name="reason_decade">Década de interesse: %1$d.</string>
+    <string name="reason_interested">Você marcou interesse.</string>
+    <string name="reason_list">Na sua lista.</string>
+    <string name="reason_marathon">Próximo de uma maratona.</string>
+    <string name="reason_related">Relacionado a %1$s.</string>
+    <string name="reason_trending">Em alta no TMDB.</string>
+    <string name="reason_popular">Popular no TMDB.</string>
+    <string name="reason_suggested">Entre as sugestões do TMDB.</string>
+    <!-- The reason, and the service where the title is. -->
+    <string name="reason_available">%1$s Em %2$s.</string>
+    <!-- Services that take "no" and services that take "na". English uses the same word for both. -->
+    <string name="service_within_masculine">no %1$s</string>
+    <string name="service_within_feminine">na %1$s</string>
+</resources>

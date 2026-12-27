@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="personal_library">Library</string>
+    <string name="personal_record">My log</string>
+    <string name="personal_want">Want to watch</string>
+    <string name="personal_watching">Watching</string>
+    <string name="personal_watched">Watched</string>
+    <string name="personal_abandoned">Dropped</string>
+    <string name="personal_paused">Paused</string>
+    <string name="personal_active">In progress</string>
+    <string name="personal_all">All</string>
+    <string name="personal_status">Status</string>
+    <string name="personal_no_status">No status</string>
+    <string name="personal_rating">Rating</string>
+    <string name="personal_no_rating">Not rated</string>
+    <string name="personal_rating_value">%1$s out of 10</string>
+    <string name="personal_rating_scale">out of 10</string>
+    <string name="personal_rating_hint">Left and right change the rating. Hold to go faster. OK saves.</string>
+    <string name="personal_progress">Progress</string>
+    <string name="personal_percent">%1$d%% complete</string>
+    <string name="personal_note">Personal note</string>
+    <string name="personal_no_progress">No progress</string>
+    <string name="personal_log">Log a viewing</string>
+    <string name="personal_log_hint">Keeps the date you watched it</string>
+    <string name="personal_viewed_on">Watched on %1$s</string>
+    <string name="personal_your_rating_title">Your rating</string>
+    <string name="personal_your_rating">Your rating: %1$s</string>
+    <string name="personal_favorite">Favorite</string>
+    <string name="personal_open_title">Open title</string>
+    <string name="personal_change_date">Change date</string>
+    <string name="series_seen_title">How far you got</string>
+    <string name="series_episode_hint">Choose the last episode you watched. The earlier ones are marked too.</string>
+    <string name="series_seen_until">Watched up to S%1$d E%2$d</string>
+    <string name="series_next_on">%1$s on %2$s</string>
+    <string name="series_next">Next: %1$s</string>
+    <string name="series_stop_here">I got up to here</string>
+    <string name="series_not_aired">No episode of this season has aired yet.</string>
+    <string name="series_unavailable">The episodes could not be loaded. Check the network and try again.</string>
+    <string name="personal_date_today">Today</string>
+    <string name="personal_date_yesterday">Yesterday</string>
+    <string name="personal_date_other">Another date</string>
+    <string name="personal_rating_clear">Remove rating</string>
+    <string name="personal_progress_clear">Clear progress</string>
+    <string name="personal_remove_session">Remove viewing</string>
+    <string name="personal_remove_session_message">Remove the viewing on %1$s from your history?</string>
+    <string name="personal_empty_list">Your list is empty. Keep here what you want to watch later: hold OK on any title.</string>
+    <string name="personal_empty_active">Nothing in progress. Titles marked as Watching or Paused stay here.</string>
+    <string name="personal_empty_favorites">No favorites yet. Mark yours in Log, on the page of a title.</string>
+    <string name="personal_empty_history">Your diary starts with the first viewing you log. Open a title and choose Log.</string>
+    <string name="personal_empty_all">No titles logged yet. Open a movie or series and choose Log.</string>
+    <string name="personal_read_error">Your records could not be read. Try again.</string>
+    <string name="personal_save_error">This change could not be saved. Try again.</string>
+    <string name="personal_saved">Saved.</string>
+    <string name="personal_files">Files</string>
+    <string name="personal_export_csv">Export CSV</string>
+    <string name="personal_export_backup">Save JSON backup</string>
+    <string name="personal_import_backup">Restore JSON backup</string>
+    <string name="personal_file_picker_error">The file picker of this TV could not be opened.</string>
+    <string name="personal_file_working">Processing file…</string>
+    <string name="personal_file_saved">File saved.</string>
+    <string name="personal_file_error">The operation could not be completed. Check the file or the chosen location.</string>
+    <string name="personal_backup_invalid">Choose a valid CineOS JSON backup.</string>
+    <string name="personal_backup_size">The backup is over the 4 MiB limit.</string>
+    <string name="personal_backup_confirm">The backup has %1$d titles, %2$d viewings and %3$d marathons. What is already on this TV will be kept.</string>
+    <string name="personal_backup_done">Added: %1$d titles, %2$d viewings and %3$d marathons.</string>
+    <plurals name="personal_sessions">
+        <item quantity="one">%d viewing</item>
+        <item quantity="other">%d viewings</item>
+    </plurals>
+    <string name="library_diary">Diary</string>
+    <string name="library_browse">See trending movies</string>
+    <string name="library_suggestions">For your next movie night</string>
+    <plurals name="library_and_more">
+        <item quantity="one">%1$s and %2$d more</item>
+        <item quantity="other">%1$s and %2$d more</item>
+    </plurals>
+    <plurals name="library_sessions_year">
+        <item quantity="one">%d viewing this year</item>
+        <item quantity="other">%d viewings this year</item>
+    </plurals>
+    <string name="statistics">Statistics</string>
+    <string name="statistics_intro">The hours, genres and ratings of each year in your Diary.</string>
+    <string name="statistics_loading">Adding up what you have watched…</string>
+    <string name="statistics_all">All time</string>
+    <string name="statistics_all_title">Everything you have watched</string>
+    <string name="statistics_year_title">Your %1$d</string>
+    <string name="statistics_empty">Nothing logged here yet. Log a viewing on the page of a title to begin.</string>
+    <string name="statistics_summary">%1$s in all, with %2$s and %3$s.</string>
+    <string name="statistics_top_genre">The most frequent genre was %1$s.</string>
+    <string name="statistics_top_director">The most frequent director was %1$s.</string>
+    <string name="statistics_top_month">The busiest month was %1$s.</string>
+    <string name="statistics_directors">Directors</string>
+    <string name="statistics_actors">Cast</string>
+    <string name="statistics_months">Viewings per month</string>
+    <string name="statistics_best">Your highest ratings</string>
+    <string name="statistics_average">average rating</string>
+    <plurals name="statistics_hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <plurals name="statistics_films">
+        <item quantity="one">%d movie</item>
+        <item quantity="other">%d movies</item>
+    </plurals>
+    <plurals name="statistics_unknown">
+        <item quantity="one">The length of %d title is missing.</item>
+        <item quantity="other">The length of %d titles is missing.</item>
+    </plurals>
+    <plurals name="statistics_hours_label" tools:ignore="ImpliedQuantity">
+        <item quantity="one">hour</item>
+        <item quantity="other">hours</item>
+    </plurals>
+    <plurals name="statistics_films_label" tools:ignore="ImpliedQuantity">
+        <item quantity="one">movie</item>
+        <item quantity="other">movies</item>
+    </plurals>
+    <plurals name="statistics_episodes_label" tools:ignore="ImpliedQuantity">
+        <item quantity="one">episode</item>
+        <item quantity="other">episodes</item>
+    </plurals>
+</resources>

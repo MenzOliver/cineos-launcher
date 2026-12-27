@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tmdb_account">Conta TMDB</string>
+    <string name="tmdb_account_explain">Vincule sua conta para reunir notas, favoritos e lista de filmes e séries entre o CineOS e o TMDB.</string>
+    <string name="tmdb_account_link">Vincular no TMDB</string>
+    <string name="tmdb_account_finish">Concluir vínculo</string>
+    <string name="tmdb_account_approve">Autorize o CineOS no site do TMDB e volte para concluir o vínculo.</string>
+    <string name="tmdb_account_syncing">Conectando ao TMDB…</string>
+    <string name="tmdb_account_connected">Conta vinculada · %1$s</string>
+    <string name="tmdb_account_unlink">Desvincular conta</string>
+    <string name="tmdb_account_unlink_confirm">Os registros da TV serão mantidos e a sincronização será encerrada.</string>
+    <string name="tmdb_account_unlink_offline">Conta removida da TV. Para encerrar a sessão no TMDB, acesse as configurações da sua conta no site.</string>
+    <string name="tmdb_account_retrying">Sincronização pendente. O CineOS tentará de novo quando puder.</string>
+    <string name="tmdb_account_expired">O TMDB recusou a sessão. Confira a configuração do catálogo ou vincule novamente.</string>
+    <string name="tmdb_account_needs_token">Configure o token do catálogo TMDB nas Configurações do CineOS primeiro.</string>
+    <string name="tmdb_account_error">Não foi possível conectar sua conta. Tente novamente.</string>
+    <string name="tmdb_account_browser_error">Abra a autorização em um navegador instalado no Fire TV.</string>
+    <string name="tmdb_watchlist_add">Adicionar à lista</string>
+    <string name="tmdb_watchlist_remove">Remover da lista</string>
+</resources>

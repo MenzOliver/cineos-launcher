@@ -1,0 +1,95 @@
+# CineOS
+
+**Português** · [English](README.en.md)
+
+Launcher para Fire TV que junta os seus aplicativos, um catálogo de filmes e séries e o diário do que você assiste. Tudo o que você registra fica guardado na própria TV.
+
+![Início do CineOS, com um filme em destaque e os aplicativos embaixo](docs/imagens/inicio.jpg)
+
+> **Versão beta.** O CineOS foi testado em um único aparelho, o Fire TV Stick de 3ª geração.
+
+## O que ele faz
+
+- **Início.** Os seus apps em um dock, com recomendações em destaque e fileiras para continuar de onde você parou.
+- **Filmes e Séries.** Catálogo do TMDB com busca, gêneros, elenco, filmografia, temporadas e onde assistir no seu país.
+- **Biblioteca.** Lista do que você quer ver, notas de 0,5 a 10, favoritos, comentários, progresso e um diário com datas.
+- **Assistir.** Abre o serviço de streaming, marca o título como **Assistindo** e, na volta, pergunta se você terminou.
+- **Maratonas.** Coleções em ordem de estreia, cronológica ou sua, com um modo sem spoilers.
+- **Estatísticas e tempo.** Horas, gêneros e direção de cada ano, e o que cabe no tempo que você tem hoje.
+- **Dois idiomas.** Português e inglês. O CineOS acompanha o idioma da TV, e dá para escolher outro nas Configurações.
+
+| | |
+| --- | --- |
+| ![Fileiras do Início](docs/imagens/fileiras.jpg) | ![Página de uma série](docs/imagens/titulo.jpg) |
+| ![Biblioteca](docs/imagens/biblioteca.jpg) | ![Maratona](docs/imagens/maratona.jpg) |
+
+*As capturas usam um catálogo de demonstração. Os títulos, os cartazes e os aplicativos delas são fictícios.*
+
+## Funciona na minha TV?
+
+O CineOS precisa do **Fire OS 7 ou mais novo**. Para conferir, abra **Configurações → Minha Fire TV → Sobre** e veja a versão do sistema.
+
+| Sistema | Funciona? |
+| --- | --- |
+| Fire OS 7 | Sim. É o do aparelho de teste |
+| Fire OS 14 | Deve funcionar. Os testes passaram em um emulador com Android 14, mas falta confirmar em um aparelho |
+| Fire OS 8 e 16 | Deve funcionar, mas ninguém confirmou ainda |
+| Fire OS 5 e 6 | Não |
+| Vega OS (a versão começa com 1 ou 2) | Não. Esse sistema não roda aplicativos Android |
+
+Os aparelhos com Vega OS são o Fire TV Stick 4K Select (2025), o Stick HD de 2ª geração (2026) e o Stick 4K de 3ª geração (2026). [Lista atualizada pelo AFTVnews](https://www.aftvnews.com/these-are-the-fire-tvs-that-dont-support-sideloading-or-downloader-due-to-vega-os/) · [Versões do Fire OS](https://developer.amazon.com/docs/fire-tv/fire-os-overview.html)
+
+Se você testar em outro modelo, conte o resultado em uma issue.
+
+## Instalar
+
+1. Baixe o APK em [Releases](../../releases).
+2. Siga o [guia de instalação](docs/instalar.md), por computador ou direto na TV.
+3. Abra o CineOS. O tutorial mostra o controle e ajuda a cadastrar o seu [token gratuito do TMDB](docs/tmdb.md). Até lá, o CineOS abre os seus apps e mostra títulos de exemplo no lugar do catálogo.
+
+Depois, veja [como usar com o controle](docs/usar.md).
+
+## Limitações
+
+- **Botão Home.** O Fire OS não deixa trocar a tela inicial. Para o botão Home abrir o CineOS, é preciso um app à parte, como o [Home on Fire](https://github.com/toolicious/home-on-fire).
+- **Desinstalar apaga a biblioteca.** A exportação usa o seletor de arquivos do Android, que o Fire TV não traz. Atualizar por cima mantém tudo.
+- **Abrir direto no título.** Funciona na Netflix, no Disney+ e na Apple TV com uma chave gratuita do [Streaming Availability](https://developers.movieofthenight.com). Prime Video e HBO Max abrem só o aplicativo.
+- **Conta e chaves são suas.** Cada pessoa usa o próprio token. O TMDB é gratuito para uso pessoal, não comercial.
+- **Títulos que você já guardou** continuam no idioma em que foram guardados.
+
+## Privacidade
+
+O CineOS não tem servidor, anúncio nem coleta de uso. A TV conversa só com:
+
+- **TMDB**, para o catálogo e as imagens. Se você vincular a sua conta, também para notas, favoritos e lista.
+- **Streaming Availability**, só se você cadastrar a chave, para descobrir o endereço do título que vai abrir.
+
+O token e as chaves ficam cifrados na TV com o Android Keystore.
+
+## Compilar
+
+Precisa de JDK 17 ou 21 e do Android SDK 35. Aponte o SDK em `ANDROID_HOME` ou no arquivo `local.properties`.
+
+```sh
+./gradlew :app:assembleDebug
+```
+
+No Windows, os scripts compilam e instalam na TV:
+
+```powershell
+.\scripts\Install-FireTv.ps1 -Device 'IP_DA_SUA_TV' -Build -Release -Start
+```
+
+O APK que você compila tem outra assinatura, então não atualiza o que veio de Releases. [Arquitetura](docs/arquitetura.md) · [Design](docs/design.md) · [Como publicar uma versão](docs/publicar.md) · [O que mudou](CHANGELOG.md)
+
+Para acrescentar um idioma, traduza os arquivos de `app/src/main/res/values` em uma pasta `values-xx` e inclua o idioma em `Locality.kt`.
+
+## Licença e créditos
+
+O código está sob a [licença MIT](LICENSE). Fonte, ícones e bibliotecas de outros autores estão em [CREDITOS.md](CREDITOS.md).
+
+<img src="docs/imagens/tmdb.svg" alt="TMDB" width="140">
+
+This product uses the TMDB API but is not endorsed or certified by TMDB.
+
+A disponibilidade nos serviços vem do JustWatch, por meio do TMDB. O CineOS é um projeto independente, sem vínculo com a Amazon, o TMDB, o JustWatch ou os serviços de streaming. Fire TV, Fire OS e os nomes dos serviços são marcas dos seus donos e aparecem aqui só para dizer com o que o CineOS funciona.

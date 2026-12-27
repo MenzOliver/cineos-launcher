@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mood_personal">For me</string>
+    <string name="mood_surprise">Surprise me</string>
+    <string name="mood_nostalgic">Something nostalgic</string>
+    <string name="mood_relax">Something to unwind</string>
+    <string name="mood_short">A short movie</string>
+    <string name="mood_adventure">A great adventure</string>
+    <string name="mood_rewatch">Movies to rewatch</string>
+    <string name="reason_rated">Your rating: %1$s.</string>
+    <string name="reason_history">A movie from your history.</string>
+    <string name="reason_nostalgic">Released at least 20 years ago.</string>
+    <string name="reason_relax">Comedy, family or animation.</string>
+    <string name="reason_length">%1$d min long.</string>
+    <string name="reason_short">A movie of up to 100 min.</string>
+    <string name="reason_adventure">An adventure movie.</string>
+    <string name="reason_genre">A genre you like: %1$s.</string>
+    <string name="reason_actor">With %1$s, from your profile.</string>
+    <string name="reason_director">Directed by %1$s, from your profile.</string>
+    <string name="reason_decade">A decade you like: the %1$ds.</string>
+    <string name="reason_interested">You said you are interested.</string>
+    <string name="reason_list">On your list.</string>
+    <string name="reason_marathon">Next in one of your marathons.</string>
+    <string name="reason_related">Related to %1$s.</string>
+    <string name="reason_trending">Trending on TMDB.</string>
+    <string name="reason_popular">Popular on TMDB.</string>
+    <string name="reason_suggested">Suggested by TMDB.</string>
+    <string name="reason_available">%1$s On %2$s.</string>
+    <string name="service_within_masculine">on %1$s</string>
+    <string name="service_within_feminine">on %1$s</string>
+</resources>

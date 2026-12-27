@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.DEVICE_INFO_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.WIFI_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.INTERNAL_STORAGE_SETTINGS" />
+        </intent>
+        <package android:name="com.amazon.tv.launcher" />
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:name=".CineOsApplication"
+        android:banner="@drawable/tv_banner"
+        android:enableOnBackInvokedCallback="false"
+        android:icon="@drawable/ic_cineos"
+        android:label="@string/app_name"
+        android:supportsRtl="false"
+        android:theme="@style/Theme.CineOS"
+        android:usesCleartextTraffic="false"
+        tools:targetApi="33">
+        <activity android:name=".catalog.CatalogActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".catalog.SearchActivity" android:exported="false" android:screenOrientation="landscape"
+            android:windowSoftInputMode="adjustNothing" />
+        <activity android:name=".catalog.RecommendationsActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".catalog.TmdbAccountActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".catalog.TitleActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".catalog.PersonActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".catalog.TonightActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".personal.PersonalActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".personal.StatisticsActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".marathon.MarathonActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".marathon.MarathonGeneratorActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".ui.TutorialActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="landscape">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

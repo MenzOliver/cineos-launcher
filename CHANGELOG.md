@@ -1,0 +1,39 @@
+# O que mudou
+
+[In English](#in-english)
+
+## 1.3.0-beta.3
+
+Primeira versão pública. Só foi testada no Fire TV Stick de 3ª geração, com Fire OS 7.
+
+- Tutorial na primeira abertura, com o controle, o catálogo e o registro do que você assiste. Ele também fica em **Configurações → Tutorial**.
+- Interface e catálogo em português e em inglês, com país à parte para os serviços de streaming e a classificação indicativa.
+- Títulos de exemplo no Início, em **Filmes** e em **Séries** enquanto não há token do TMDB. Eles saem quando você cadastra o token, ou antes, em **Esconder exemplos**.
+- Launcher com dock, favoritos, categorias, ordem própria e fundos.
+- Catálogo do TMDB com busca, gêneros, temporadas, elenco e filmografia.
+- Biblioteca na TV, com notas de 0,5 a 10, diário, progresso, favoritos e comentários.
+- Recomendações calculadas na TV, estatísticas por ano e **Quanto tempo você tem?**.
+- **Assistir** abre o serviço, marca **Assistindo** e, na volta, pergunta se você terminou.
+- Maratonas com ordem manual, por data ou cronológica, modelos prontos, importação e modo sem spoilers.
+- Conta do TMDB opcional, para levar notas, favoritos e lista.
+- Artes próprias para os cartões da loja, do navegador e dos arquivos.
+- Identificador próprio do aplicativo, `io.github.menzoliver.cineos`. Ele não atualiza nem altera compilações anteriores do CineOS.
+
+# In English
+
+## 1.3.0-beta.3
+
+First public version. Only tested on the 3rd generation Fire TV Stick, with Fire OS 7.
+
+- A tutorial the first time it opens, about the remote, the catalog and how to log what you watch. It is also in **Settings → Tutorial**.
+- Interface and catalog in Portuguese and English, with a separate country for the streaming services and the age ratings.
+- Sample titles on Home, **Movies** and **Series** while there is no TMDB token. They leave when you enter the token, or earlier, with **Hide samples**.
+- Launcher with a dock, favorites, categories, your own order and backgrounds.
+- TMDB catalog with search, genres, seasons, cast and filmographies.
+- Library on the TV, with ratings from 0.5 to 10, a diary, progress, favorites and notes.
+- Suggestions worked out on the TV, statistics by year and **How much time do you have?**.
+- **Watch** opens the service, marks the title as **Watching** and asks whether you finished when you come back.
+- Marathons in manual, release or chronological order, built-in templates, importing and a spoiler-free mode.
+- Optional TMDB account, to carry ratings, favorites and your list.
+- Original art for the cards of the store, the browser and the files.
+- Its own application identifier, `io.github.menzoliver.cineos`. It does not update or change earlier builds of CineOS.

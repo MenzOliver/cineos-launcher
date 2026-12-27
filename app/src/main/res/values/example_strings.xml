@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt-rBR">
+    <string name="example_reason">Título de exemplo, até você cadastrar o TMDB</string>
+    <string name="example_title">Este título é de exemplo</string>
+    <string name="example_text">Ele foi inventado para mostrar como o CineOS fica com o catálogo ligado. Quando você cadastrar o token gratuito do TMDB, entram os filmes e as séries de verdade.</string>
+    <string name="example_connect">Cadastrar o TMDB</string>
+    <string name="example_hide">Esconder exemplos</string>
+    <string name="example_hidden">Exemplos escondidos. Para trazer de volta, abra Configurações e Catálogo.</string>
+    <string name="example_show">Mostrar títulos de exemplo</string>
+    <string name="example_show_text">Preenchem as telas até você cadastrar o TMDB</string>
+
+    <string name="example_orbit">Órbita Baixa</string>
+    <string name="example_orbit_text">Sozinha em uma estação de 40 anos, uma engenheira tem nove órbitas para decidir o que vale a pena trazer de volta para casa.</string>
+    <string name="example_boreal">Estação Boreal</string>
+    <string name="example_boreal_text">Na estação mais ao norte do planeta, seis pesquisadores captam um sinal que se repete a cada aurora.</string>
+    <string name="example_letters">Cartas para Agosto</string>
+    <string name="example_letters_text">Duas pessoas trocam cartas presas em balões, sem saber que moram na mesma rua.</string>
+    <string name="example_moons">Doze Luas</string>
+    <string name="example_moons_text">Em um planeta com doze luas, cada noite tem as próprias leis.</string>
+    <string name="example_garden">Jardim Submerso</string>
+    <string name="example_garden_text">No fundo do mar, uma água-viva tímida cuida do jardim que ilumina o caminho de todos os outros.</string>
+    <string name="example_mapmakers">Os Cartógrafos</string>
+    <string name="example_mapmakers_text">No século XVIII, uma família de cartógrafos é contratada para desenhar uma terra que a coroa quer esconder.</string>
+    <string name="example_neon">Chuva de Néon</string>
+    <string name="example_neon_text">Em uma metrópole onde nunca para de chover, uma restauradora de letreiros descobre que os anúncios apagados ainda transmitem mensagens.</string>
+    <string name="example_roots">Raízes de Pedra</string>
+    <string name="example_roots_text">Três gerações disputam o que fazer com a última floresta da família.</string>
+    <string name="example_keeper">O Faroleiro de Sal</string>
+    <string name="example_keeper_text">O último faroleiro da costa acende a luz todas as noites para um barco que ninguém mais espera.</string>
+    <string name="example_frequency">Frequência Morta</string>
+    <string name="example_frequency_text">Uma locutora da madrugada atende ligações de uma cidade que já não existe.</string>
+    <string name="example_mountain">A Montanha que Dorme</string>
+    <string name="example_mountain_text">Uma equipe tem doze horas para subir o vulcão que passou trezentos anos em silêncio.</string>
+    <string name="example_harbor">Porto Escuro</string>
+    <string name="example_harbor_text">Uma investigadora novata assume o turno da madrugada no maior porto do país.</string>
+    <string name="example_tide">A Última Maré</string>
+    <string name="example_tide_text">Uma bióloga volta à vila onde cresceu para estudar uma maré que deixou de recuar. A água guarda mais do que a cidade gostaria de lembrar.</string>
+    <string name="example_line">Linha Norte</string>
+    <string name="example_line_text">Um trem noturno cruza a serra uma vez por semana. Desta vez, um passageiro desceu onde não há estação.</string>
+</resources>

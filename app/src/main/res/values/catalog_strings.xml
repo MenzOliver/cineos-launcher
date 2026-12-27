@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt-rBR">
+    <string name="catalog">Biblioteca</string>
+    <string name="catalog_movies">Filmes</string>
+    <string name="catalog_series">Séries</string>
+    <string name="catalog_search">Buscar</string>
+    <string name="catalog_back">Voltar</string>
+    <string name="catalog_loading">Carregando catálogo…</string>
+    <string name="catalog_empty">Nenhum resultado nesta página.</string>
+    <string name="catalog_no_overview">Sinopse indisponível.</string>
+    <string name="catalog_minutes">%1$d min</string>
+    <string name="catalog_seasons">Temporadas</string>
+    <string name="catalog_season_number">Temporada %1$d</string>
+    <string name="catalog_episode_number">Episódio %1$d</string>
+    <string name="catalog_episode_label">%1$d. %2$s</string>
+    <string name="tmdb_name" translatable="false">The Movie Database</string>
+    <string name="tmdb_attribution" translatable="false">This product uses the TMDB API but is not endorsed or certified by TMDB.</string>
+    <string name="tmdb_configure">Token do TMDB</string>
+    <string name="tmdb_token_hint">Token de leitura da API</string>
+    <string name="tmdb_token_help">Copie o API Read Access Token das configurações da sua conta no site do TMDB.</string>
+    <string name="tmdb_connect">Conectar</string>
+    <string name="tmdb_remove">Remover token</string>
+    <string name="tmdb_removed">Token removido desta TV.</string>
+    <string name="tmdb_connecting">Verificando acesso ao TMDB…</string>
+    <string name="tmdb_connected">TMDB conectado.</string>
+    <string name="tmdb_missing_token">Configure o TMDB para carregar filmes e séries.</string>
+    <string name="tmdb_invalid_token">O TMDB recusou o token. Confira o token de leitura nas configurações da conta.</string>
+    <string name="tmdb_token_format">Cole o API Read Access Token completo.</string>
+    <string name="tmdb_rate_limit">O TMDB limitou as consultas. Aguarde um momento e tente novamente.</string>
+    <string name="tmdb_offline">Sem conexão com o TMDB. Verifique a rede e tente novamente.</string>
+    <string name="tmdb_service_error">O TMDB não retornou esses dados. Tente novamente mais tarde.</string>
+    <string name="tmdb_storage_error">A TV não conseguiu salvar o token. Tente conectar novamente.</string>
+</resources>

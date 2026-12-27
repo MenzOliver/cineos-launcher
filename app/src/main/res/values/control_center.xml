@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="control_center">Central de Controle</string>
+    <string name="control_wifi" translatable="false">Wi-Fi</string>
+    <string name="control_storage">Armazenamento</string>
+    <string name="control_system">Sistema</string>
+    <string name="control_restart">Reiniciar</string>
+    <string name="control_restart_title">Reiniciar CineOS</string>
+    <string name="control_restart_message">Voltar ao Início e recarregar o CineOS?</string>
+    <string name="control_loading">Consultando…</string>
+    <string name="control_wifi_connected">Conectado</string>
+    <string name="control_wifi_disconnected">Desconectado</string>
+    <string name="control_ethernet">Rede cabeada ativa</string>
+    <string name="control_unavailable">Indisponível</string>
+    <string name="control_storage_free">%1$s livres</string>
+</resources>

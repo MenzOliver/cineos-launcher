@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt-rBR">
+    <string name="app_name" translatable="false">CineOS</string>
+    <string name="home">Início</string>
+    <string name="apps_tab_label">Aplicativos</string>
+    <string name="launcher_settings">Configurações</string>
+    <string name="favorites">Favoritos</string>
+    <string name="fire_tv" translatable="false">Fire TV</string>
+    <string name="amazon_home">Início da Amazon</string>
+    <string name="amazon_appstore" translatable="false">Amazon Appstore</string>
+    <string name="fire_tv_settings">Configurações do Fire TV</string>
+    <string name="loading_apps">Carregando aplicativos…</string>
+    <string name="empty_apps">Nenhum aplicativo disponível</string>
+    <string name="empty_category_description">Abra as opções de um aplicativo para adicioná-lo à categoria.</string>
+    <string name="inventory_error">Não foi possível carregar os aplicativos</string>
+    <string name="retry">Tentar novamente</string>
+    <string name="add_favorite">Adicionar aos favoritos</string>
+    <string name="remove_favorite">Remover dos favoritos</string>
+    <string name="app_unavailable">Não foi possível abrir %1$s.</string>
+    <string name="amazon_home_redirect_hint">Se voltar ao launcher configurado, segure Home para abrir a Amazon.</string>
+    <string name="amazon_home_unavailable">O Fire TV não abriu o Início da Amazon. Se você usa o Home on Fire, segure Home no controle para abrir a tela original.</string>
+    <string name="settings_unavailable">As configurações do Fire TV estão indisponíveis.</string>
+    <string name="categories">Categorias</string>
+    <string name="category">Categoria</string>
+    <string name="categories_hint">Cada categoria vira uma aba em Aplicativos.</string>
+    <string name="no_category">Sem categoria</string>
+    <string name="new_category">Nova categoria</string>
+    <string name="rename_category">Renomear categoria</string>
+    <string name="delete_category">Excluir categoria</string>
+    <string name="category_name">Nome da categoria</string>
+    <string name="category_name_required">Digite um nome para a categoria.</string>
+    <string name="category_name_taken">Já existe uma categoria com esse nome.</string>
+    <string name="delete_category_message">Os aplicativos de %1$s voltarão a ficar sem categoria.</string>
+    <string name="save">Salvar</string>
+    <string name="move_app">Mover aplicativo</string>
+    <string name="move_help">Movendo %1$s. Use as setas, pressione OK para salvar ou Voltar para cancelar.</string>
+    <string name="hide_app">Ocultar aplicativo</string>
+    <string name="hidden_apps">Aplicativos ocultos</string>
+    <string name="restore_app">Mostrar</string>
+    <string name="hidden_apps_hint">Escolha um aplicativo para trazê-lo de volta.</string>
+    <string name="no_hidden_apps">Nenhum aplicativo oculto.</string>
+    <string name="app_hidden">%1$s oculto. Você pode restaurá-lo em Configurações.</string>
+    <string name="background">Plano de fundo</string>
+    <string name="background_cinema">Arte dos títulos</string>
+    <string name="background_ocean">Oceano</string>
+    <string name="background_forest">Floresta</string>
+    <string name="background_photo">Foto salva</string>
+    <string name="import_photo">Escolher imagem…</string>
+    <string name="photo_picker_unavailable">Não foi possível abrir o seletor de imagens. Escolha um dos fundos em Configurações.</string>
+    <string name="photo_unavailable">Não foi possível usar essa imagem. Escolha outra imagem ou um dos fundos.</string>
+    <string name="cinema_apps_all">Todos</string>
+    <string name="cinema_apps_hint">Segure OK em um app para organizar.</string>
+    <string name="cinema_apps_moving">Movendo</string>
+    <string name="settings_background_text">O que aparece atrás do Início. As outras telas sempre usam a luz do título em foco.</string>
+    <string name="settings_background_cinema">Muda com o filme ou a série em foco</string>
+    <string name="settings_apps_text">Agrupe os apps em categorias e traga de volta os que você ocultou. Para ordenar, segure OK em um app na aba Aplicativos.</string>
+    <string name="settings_catalog">Catálogo</string>
+    <string name="settings_catalog_summary">TMDB</string>
+    <string name="settings_catalog_text">Os filmes, as séries e as imagens vêm do TMDB. A conta reúne suas notas, seus favoritos e sua lista.</string>
+    <string name="settings_account_detail">Notas, favoritos e lista</string>
+    <string name="settings_token_detail">Libera o catálogo nesta TV</string>
+    <string name="settings_files">Cópia da biblioteca</string>
+    <string name="settings_files_summary">Exportar e restaurar</string>
+    <string name="settings_files_text">Guarde uma cópia dos seus registros, sessões e maratonas, ou restaure uma cópia anterior sem apagar o que já está aqui.</string>
+    <string name="settings_files_open">Exportar ou restaurar</string>
+    <string name="settings_system_summary">Sistema original</string>
+    <string name="settings_system_text">Rede, som, tela e controles ficam nas configurações do próprio Fire TV.</string>
+    <string name="settings_amazon_detail">Abre a tela inicial original</string>
+    <string name="settings_about">Sobre</string>
+    <string name="settings_order">Ordem das telas</string>
+    <string name="settings_order_summary">Fileiras e abas</string>
+    <string name="settings_order_text">Escolha uma tela. Nela, OK pega uma linha, as setas movem e OK solta.</string>
+    <string name="settings_order_moving">Movendo %1$s. OK solta aqui, Voltar cancela.</string>
+    <string name="settings_order_restore">Restaurar ordem original</string>
+    <string name="settings_order_place">%1$s, %2$d de %3$d</string>
+    <string name="order_because">Parecidos com…</string>
+    <string name="order_services">Em alta nos seus apps</string>
+    <string name="order_popular">Populares</string>
+    <string name="order_genres">Fileiras por gênero</string>
+    <string name="settings_about_text">Os dados e as imagens do catálogo são do TMDB. A disponibilidade nos serviços vem do JustWatch, e os ícones são do Lucide. O CineOS é um projeto independente, sem vínculo com a Amazon nem com os serviços de streaming.</string>
+    <plurals name="settings_categories">
+        <item quantity="one">%d categoria</item>
+        <item quantity="other">%d categorias</item>
+    </plurals>
+    <plurals name="settings_apps">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+    <plurals name="settings_hidden">
+        <item quantity="one">%d app oculto</item>
+        <item quantity="other">%d apps ocultos</item>
+    </plurals>
+</resources>

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="locality">Language and country</string>
+    <string name="locality_summary">%1$s, %2$s</string>
+    <string name="locality_text">The language is used on every screen and in the catalog. The country sets the streaming services and the age ratings.</string>
+    <string name="locality_language">Language</string>
+    <string name="locality_country">Country</string>
+    <string name="locality_country_detail">Where you subscribe to your services</string>
+    <string name="locality_automatic">Automatic</string>
+    <string name="locality_automatic_detail">Same as the TV: %1$s</string>
+
+    <string name="tutorial">Tutorial</string>
+    <string name="tutorial_summary">How to use CineOS</string>
+    <string name="tutorial_about">What you see the first time CineOS opens: the remote, the catalog and how to log what you watch.</string>
+    <string name="tutorial_open">See the tutorial</string>
+    <string name="tutorial_step">Step %1$d of %2$d</string>
+    <string name="tutorial_start">Start</string>
+    <string name="tutorial_next">Continue</string>
+    <string name="tutorial_skip">Skip</string>
+    <string name="tutorial_later">Do it later</string>
+    <string name="tutorial_done">Done</string>
+
+    <string name="tutorial_welcome">Welcome to CineOS</string>
+    <string name="tutorial_welcome_text">Your movies, series and apps in one place. This tutorial takes about a minute.</string>
+    <string name="tutorial_home_text">Suggestions and your favorite apps</string>
+    <string name="tutorial_titles">Movies and Series</string>
+    <string name="tutorial_titles_text">The catalog, in rows by genre</string>
+    <string name="tutorial_library_text">Your list, your ratings and what you have watched</string>
+    <string name="tutorial_marathons_text">Franchises and collections in the order you want</string>
+
+    <string name="tutorial_remote">Getting around</string>
+    <string name="tutorial_remote_text">Use the arrows to move, OK to open and Back to undo. Everything else is one button away.</string>
+    <string name="tutorial_arrows">Arrows</string>
+    <string name="tutorial_arrows_text">Rows below, buttons and tabs above</string>
+    <string name="tutorial_hold">Hold OK</string>
+    <string name="tutorial_hold_text">Shows the options of an app or a title</string>
+    <string name="tutorial_back">Back</string>
+    <string name="tutorial_back_text">Undoes one step without losing your place</string>
+    <string name="tutorial_clock">Clock, at the top of the screen</string>
+    <string name="tutorial_clock_text">Opens the Control Center and Settings</string>
+
+    <string name="tutorial_catalog">Turn on the catalog</string>
+    <string name="tutorial_catalog_text">Posters, synopses and suggestions come from TMDB. Each person uses their own token, which is free. Until then, the screens show sample titles.</string>
+    <string name="tutorial_scan">Point your phone camera here</string>
+    <string name="tutorial_scan_text">The code opens\nthemoviedb.org/settings/api</string>
+    <string name="tutorial_account">Create your account</string>
+    <string name="tutorial_account_text">Then request a key for personal use</string>
+    <string name="tutorial_token">Copy the API Read Access Token</string>
+    <string name="tutorial_token_text">The long code. The API Key does not work here</string>
+    <string name="tutorial_paste">Paste it from your phone</string>
+    <string name="tutorial_paste_text">The Amazon Fire TV app types on the TV</string>
+    <string name="tutorial_enter_token">Enter the token</string>
+    <string name="tutorial_connected">The catalog is on</string>
+    <string name="tutorial_connected_text">TMDB is already connected on this TV. If you want to go further, there are two more options in Settings, under Catalog.</string>
+    <string name="tutorial_more_account">Your ratings, favorites and list on the website too</string>
+    <string name="tutorial_more_links">Watch then opens the page of the title on Netflix, Disney+ and Apple TV</string>
+
+    <string name="tutorial_watch">Watch and log</string>
+    <string name="tutorial_watch_text">CineOS does not play videos. It opens the title in the service you already subscribe to and remembers what you watched.</string>
+    <string name="tutorial_where_text">Shows where the title is and opens the app</string>
+    <string name="tutorial_finished_text">Asks when you come back and updates the Diary</string>
+    <string name="tutorial_record_text">Status, rating, progress and a note</string>
+    <string name="tutorial_tonight_text">In the Library, finds what fits in your evening</string>
+
+    <string name="tutorial_ready">All set</string>
+    <string name="tutorial_ready_text">To see these steps again, open the clock, choose Settings and then Tutorial.</string>
+    <string name="tutorial_apps_text">Hold OK to favorite, move or hide an app</string>
+    <string name="tutorial_settings_text">Background, screen order, language and country</string>
+    <string name="tutorial_home_button">Home button</string>
+    <string name="tutorial_home_button_text">It opens the Amazon screen. Home on Fire, a free app by another author, can open CineOS instead</string>
+</resources>

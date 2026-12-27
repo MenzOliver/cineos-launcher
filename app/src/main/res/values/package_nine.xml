@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="for_you">Para você</string>
+    <string name="for_you_refresh">Novas sugestões</string>
+    <string name="for_you_intro">Sugestões a partir do que você assistiu, avaliou e guardou. Desça para escolher pelo clima e segure OK em um título para dizer se ele combina com você.</string>
+    <string name="for_you_empty">Sem sugestões agora. Registre alguns filmes ou tente novas sugestões mais tarde.</string>
+    <string name="for_you_interested">Tenho interesse</string>
+    <string name="for_you_dismiss">Não tenho interesse</string>
+    <string name="for_you_clear_feedback">Limpar feedback</string>
+    <string name="for_you_dismissed">Sugestão removida.</string>
+    <string name="marathon_generate">Montar uma maratona</string>
+    <string name="marathon_sources_intro">Procure uma franquia, escolha um modelo ou abra um arquivo.</string>
+    <string name="marathon_save">Salvar maratona</string>
+    <string name="marathon_search">Buscar franquia</string>
+    <string name="marathon_search_hint">Nome da franquia</string>
+    <string name="marathon_search_empty">Nenhuma coleção encontrada no TMDB.</string>
+    <string name="marathon_search_error">A busca está indisponível. Você ainda pode usar os modelos locais.</string>
+    <string name="marathon_templates">Comece por um modelo</string>
+    <string name="marathon_template_intro">Uma ordem pronta. Antes de salvar, você escolhe o que entra e o que fica de fora.</string>
+    <string name="marathon_import">Importar arquivo</string>
+    <string name="marathon_import_error">O arquivo está indisponível ou não segue o formato de maratona do CineOS.</string>
+    <string name="marathon_file_picker_error">Nenhum seletor de arquivos disponível. Instale um gerenciador que permita selecionar arquivos.</string>
+    <string name="marathon_chronological">Ordem cronológica</string>
+    <string name="marathon_selection">%1$d selecionados · %2$d assistidos</string>
+    <string name="marathon_include">Incluir título</string>
+    <string name="marathon_exclude">Excluir da seleção</string>
+    <string name="marathon_excluded">Fora da maratona</string>
+    <string name="marathon_select_one">Selecione ao menos um título.</string>
+    <string name="marathon_complete_previous">Marcar anteriores como assistidos</string>
+    <string name="marathon_complete_previous_message">Concluir todos os títulos antes deste na ordem atual? O histórico pessoal será preservado.</string>
+    <plurals name="marathon_titles">
+        <item quantity="one">%d título</item>
+        <item quantity="other">%d títulos</item>
+    </plurals>
+</resources>

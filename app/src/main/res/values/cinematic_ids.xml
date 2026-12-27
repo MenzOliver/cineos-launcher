@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="cinema_control_center" type="id" />
+    <item name="cinema_scene" type="id" />
+    <item name="cinema_stage" type="id" />
+    <item name="cinema_search" type="id" />
+    <item name="cinema_focus_row" type="id" />
+    <item name="cinema_scroll_section" type="id" />
+    <item name="cinema_tab_home" type="id" />
+    <item name="cinema_tab_movies" type="id" />
+    <item name="cinema_tab_series" type="id" />
+    <item name="cinema_tab_library" type="id" />
+    <item name="cinema_tab_marathons" type="id" />
+    <item name="cinema_tab_apps" type="id" />
+</resources>

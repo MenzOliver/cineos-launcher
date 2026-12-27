@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="for_you">For you</string>
+    <string name="for_you_refresh">New suggestions</string>
+    <string name="for_you_intro">Suggestions based on what you have watched, rated and saved. Move down to choose by mood, and hold OK on a title to say whether it suits you.</string>
+    <string name="for_you_empty">No suggestions right now. Log some movies or ask for new suggestions later.</string>
+    <string name="for_you_interested">Interested</string>
+    <string name="for_you_dismiss">Not interested</string>
+    <string name="for_you_clear_feedback">Clear feedback</string>
+    <string name="for_you_dismissed">Suggestion removed.</string>
+    <string name="marathon_generate">Build a marathon</string>
+    <string name="marathon_sources_intro">Search for a franchise, choose a template or open a file.</string>
+    <string name="marathon_save">Save marathon</string>
+    <string name="marathon_search">Search franchise</string>
+    <string name="marathon_search_hint">Franchise name</string>
+    <string name="marathon_search_empty">No collection found on TMDB.</string>
+    <string name="marathon_search_error">Search is unavailable. You can still use the built-in templates.</string>
+    <string name="marathon_templates">Start from a template</string>
+    <string name="marathon_template_intro">An order that is ready to use. Before saving, you choose what goes in and what stays out.</string>
+    <string name="marathon_import">Import file</string>
+    <string name="marathon_import_error">The file is unavailable or does not follow the CineOS marathon format.</string>
+    <string name="marathon_file_picker_error">No file picker available. Install a file manager that lets you pick files.</string>
+    <string name="marathon_chronological">Chronological order</string>
+    <string name="marathon_selection">%1$d selected · %2$d watched</string>
+    <string name="marathon_include">Include title</string>
+    <string name="marathon_exclude">Leave out</string>
+    <string name="marathon_excluded">Not in the marathon</string>
+    <string name="marathon_select_one">Select at least one title.</string>
+    <string name="marathon_complete_previous">Mark the earlier ones as watched</string>
+    <string name="marathon_complete_previous_message">Complete every title before this one in the current order? Your personal history will not change.</string>
+    <plurals name="marathon_titles">
+        <item quantity="one">%d title</item>
+        <item quantity="other">%d titles</item>
+    </plurals>
+</resources>

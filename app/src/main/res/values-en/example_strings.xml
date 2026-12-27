@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="example_reason">Sample title, until you set up TMDB</string>
+    <string name="example_title">This is a sample title</string>
+    <string name="example_text">It was made up to show what CineOS looks like with the catalog on. Once you enter your free TMDB token, real movies and series take its place.</string>
+    <string name="example_connect">Set up TMDB</string>
+    <string name="example_hide">Hide samples</string>
+    <string name="example_hidden">Samples hidden. To bring them back, open Settings and Catalog.</string>
+    <string name="example_show">Show sample titles</string>
+    <string name="example_show_text">They fill the screens until you set up TMDB</string>
+
+    <string name="example_orbit">Low Orbit</string>
+    <string name="example_orbit_text">Alone on a forty-year-old station, an engineer has nine orbits to decide what is worth bringing back home.</string>
+    <string name="example_boreal">Boreal Station</string>
+    <string name="example_boreal_text">At the northernmost station on the planet, six researchers pick up a signal that repeats with every aurora.</string>
+    <string name="example_letters">Letters for August</string>
+    <string name="example_letters_text">Two people trade letters tied to balloons, without knowing that they live on the same street.</string>
+    <string name="example_moons">Twelve Moons</string>
+    <string name="example_moons_text">On a planet with twelve moons, every night has laws of its own.</string>
+    <string name="example_garden">The Sunken Garden</string>
+    <string name="example_garden_text">At the bottom of the sea, a shy jellyfish looks after the garden that lights the way for everyone else.</string>
+    <string name="example_mapmakers">The Mapmakers</string>
+    <string name="example_mapmakers_text">In the 18th century, a family of mapmakers is hired to draw a land that the crown wants to hide.</string>
+    <string name="example_neon">Neon Rain</string>
+    <string name="example_neon_text">In a city where the rain never stops, a woman who restores old signs finds out that the ones long switched off are still sending messages.</string>
+    <string name="example_roots">Roots of Stone</string>
+    <string name="example_roots_text">Three generations argue over what to do with the last forest in the family.</string>
+    <string name="example_keeper">The Salt Keeper</string>
+    <string name="example_keeper_text">The last lighthouse keeper on the coast lights the lamp every night for a boat that nobody else is waiting for.</string>
+    <string name="example_frequency">Dead Frequency</string>
+    <string name="example_frequency_text">A late-night radio host takes calls from a city that no longer exists.</string>
+    <string name="example_mountain">The Sleeping Mountain</string>
+    <string name="example_mountain_text">A team has twelve hours to climb the volcano that has been silent for three hundred years.</string>
+    <string name="example_harbor">Dark Harbor</string>
+    <string name="example_harbor_text">A rookie investigator takes the night shift at the largest port in the country.</string>
+    <string name="example_tide">The Last Tide</string>
+    <string name="example_tide_text">A biologist returns to the village where she grew up to study a tide that no longer goes out. The water keeps more than the town would like to remember.</string>
+    <string name="example_line">North Line</string>
+    <string name="example_line_text">A night train crosses the mountains once a week. This time, a passenger got off where there is no station.</string>
+</resources>
