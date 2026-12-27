@@ -81,6 +81,6 @@ adb install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.
 adb shell am instrument -w io.github.menzoliver.cineos.test/br.com.cineos.launcher.personal.MarathonCheck
 ```
 
-O argumento `-e suite` escolhe uma parte: `package-nine`, `streaming-ux`, `streaming-window` ou `finished-window`. As duas últimas abrem o app na tela.
+O argumento `-e suite` escolhe uma parte: `package-nine`, `streaming-ux`, `streaming-window`, `finished-window` ou `tour-window`. As três últimas abrem o app na tela.
 
 No Windows, `scripts/Test-Focus.ps1` aperta as teclas do controle e mostra onde o foco parou, e `scripts/Measure-FireTv.ps1` mede a abertura e a memória.

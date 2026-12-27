@@ -50,7 +50,7 @@
         <activity android:name=".personal.StatisticsActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".marathon.MarathonActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".marathon.MarathonGeneratorActivity" android:exported="false" android:screenOrientation="landscape" />
-        <activity android:name=".ui.TutorialActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".catalog.TmdbGuideActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

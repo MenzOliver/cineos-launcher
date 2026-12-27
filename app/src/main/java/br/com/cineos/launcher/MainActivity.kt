@@ -50,7 +50,7 @@ import br.com.cineos.launcher.ui.LauncherMenus
 import br.com.cineos.launcher.ui.SceneView
 import br.com.cineos.launcher.ui.SettingsPage
 import br.com.cineos.launcher.ui.SheetRow
-import br.com.cineos.launcher.ui.TutorialActivity
+import br.com.cineos.launcher.ui.Tour
 import br.com.cineos.launcher.ui.chooseCountry
 import br.com.cineos.launcher.ui.languageRows
 import br.com.cineos.launcher.ui.openFireTv
@@ -114,6 +114,7 @@ class MainActivity : CinemaActivity() {
     private var beforeSettings = Page.HOME
     private var homeFocus: String? = null
     private var homeJob: Job? = null
+    private var tour: Tour? = null
     private var discovery = HomeFeed.Discovery()
 
     private val packageChanges = object : BroadcastReceiver() {
@@ -155,10 +156,9 @@ class MainActivity : CinemaActivity() {
         updateVisibility()
         if (showingHome) home.restoreWhenReady(homeFocus)
         render()
-        if (savedInstanceState == null) {
-            handleRoute(intent)
-            if (TutorialActivity.pending(this)) startActivity(Intent(this, TutorialActivity::class.java))
-        }
+        if (savedInstanceState == null) handleRoute(intent)
+        val walk = savedInstanceState?.getString("tour")
+        if (walk != null || savedInstanceState == null && showingHome && Tour.pending(this)) startTour(walk)
 
         scope.launch {
             val snapshot = localState.await()
@@ -211,6 +211,7 @@ class MainActivity : CinemaActivity() {
     override fun onResume() {
         super.onResume()
         home.resumeHighlights()
+        tour?.refresh()
         refreshRequests.trySend(Unit)
         if (showingHome) refreshHome()
     }
@@ -248,7 +249,7 @@ class MainActivity : CinemaActivity() {
     override fun onBackPressed() {
         when (page) {
             // Leaving keeps Home built, so the next opening only brings it back.
-            Page.HOME -> if (!home.showTop() && !moveTaskToBack(true)) super.onBackPressed()
+            Page.HOME -> tour?.back() ?: if (!home.showTop() && !moveTaskToBack(true)) super.onBackPressed() else Unit
             Page.SETTINGS -> if (!settingsPage.back()) leaveSettings()
             Page.APPS -> when {
                 move != null -> finishMove(false)
@@ -266,6 +267,7 @@ class MainActivity : CinemaActivity() {
         if (page == Page.APPS) outState.putString("appFocus", appsPage.focusedApp)
         if (page == Page.SETTINGS) outState.putString("section", settingsPage.section)
         outState.putString("filterCategory", filterCategoryId)
+        outState.putString("tour", tour?.place)
     }
 
     private fun handleRoute(intent: Intent) {
@@ -311,6 +313,14 @@ class MainActivity : CinemaActivity() {
         if (page == Page.SETTINGS || settingsHolder.isInitialized())
             settingsPage.visibility = if (page == Page.SETTINGS) View.VISIBLE else View.GONE
         home.setHighlightsVisible(showingHome)
+        tour?.appear(showingHome)
+    }
+
+    /** The tutorial goes over the Início, which stays alive below it. */
+    private fun startTour(from: String? = null) {
+        val current = tour
+        if (current != null) return current.restart()
+        tour = Tour(this, tv, home, root, scope, from) { tour = null }.also { it.appear(showingHome) }
     }
 
     private fun showApps(focusTab: Boolean = false, side: Int = 0) {
@@ -632,7 +642,10 @@ class MainActivity : CinemaActivity() {
                 )
             },
             section("tutorial", R.string.tutorial, R.drawable.ic_graduation_cap, getString(R.string.tutorial_summary), R.string.tutorial_about) {
-                listOf(line(R.string.tutorial_open, R.drawable.ic_play) { startActivity(Intent(this, TutorialActivity::class.java)) })
+                listOf(line(R.string.tutorial_open, R.drawable.ic_play) {
+                    showHome(fromTab = true)
+                    startTour()
+                })
             },
             section("about", R.string.settings_about, R.drawable.ic_info, packageManager.getPackageInfo(packageName, 0).versionName.orEmpty(),
                 R.string.settings_about_text, extra = setup::credits) { emptyList() },

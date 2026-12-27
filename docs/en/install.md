@@ -55,7 +55,7 @@ First help me check my Fire TV model and Fire OS version. CineOS requires Fire O
 
 Open CineOS from **Your Apps & Channels**. Its tutorial helps you choose your language and country, learn the remote and set up your own [TMDB token](tmdb.md). Until then, the app shows fictional demo titles.
 
-![A step of the tutorial](../imagens/en/tutorial.jpg)
+![The tutorial over Home, with the next key to press](../imagens/en/tutorial.jpg)
 
 To revisit it, go to **Settings → Tutorial** through the clock at the top of the screen. Optionally, [Home on Fire](https://github.com/toolicious/home-on-fire) can redirect the Home button on supported Fire OS 7 and 8 devices; it is a separate project.
 

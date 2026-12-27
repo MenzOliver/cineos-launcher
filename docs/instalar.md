@@ -55,7 +55,7 @@ Primeiro me ajude a conferir o modelo e a versão do Fire OS da TV. O CineOS pre
 
 Abra o CineOS em **Seus apps e canais**. O tutorial ajuda a escolher idioma e país, conhecer o controle e cadastrar seu próprio [token do TMDB](tmdb.md). Até lá, o app mostra títulos fictícios de demonstração.
 
-![Um passo do tutorial](imagens/tutorial.jpg)
+![O tutorial por cima do Início, com a próxima tecla a apertar](imagens/tutorial.jpg)
 
 Para ver de novo, abra o relógio no topo da tela e vá em **Configurações → Tutorial**. Opcionalmente, o [Home on Fire](https://github.com/toolicious/home-on-fire) redireciona o botão Home em aparelhos compatíveis com Fire OS 7 e 8; é um projeto separado.
 

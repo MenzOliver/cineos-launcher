@@ -20,8 +20,8 @@ android {
         minSdk = 28
         targetSdk = 35
         // Goes up by one in every published APK. Android refuses an update whose number is lower.
-        versionCode = 23
-        versionName = "1.3.0-beta.3"
+        versionCode = 24
+        versionName = "1.3.0-beta.4"
         testInstrumentationRunner = "br.com.cineos.launcher.personal.MarathonCheck"
     }
 

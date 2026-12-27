@@ -6,6 +6,11 @@
 
 - O código `4526770` leva ao APK oficial da versão 1.3.0-beta.3. Os guias agora apresentam a instalação direta na TV primeiro.
 
+## 1.3.0-beta.4
+
+- O tutorial agora acontece no próprio Início. Um cartão acompanha enquanto você usa o controle e mostra a próxima tecla, dos aplicativos ao cadastro do TMDB.
+- **Ver o tutorial**, em Configurações, volta ao Início e recomeça de lá.
+
 ## 1.3.0-beta.3
 
 Primeira versão pública. Só foi testada no Fire TV Stick de 3ª geração, com Fire OS 7.
@@ -28,6 +33,11 @@ Primeira versão pública. Só foi testada no Fire TV Stick de 3ª geração, co
 ## Installing with Downloader
 
 - Code `4526770` points to the official 1.3.0-beta.3 APK. The guides now show how to install directly on the TV first.
+
+## 1.3.0-beta.4
+
+- The tutorial now happens on Home itself. A card follows while you use the remote and shows the next key to press, from the apps to the TMDB setup.
+- **See the tutorial**, in Settings, goes back to Home and starts again from there.
 
 ## 1.3.0-beta.3
 

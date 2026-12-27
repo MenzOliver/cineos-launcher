@@ -93,6 +93,15 @@ internal class CinematicHome(
     private var browsing = false
     private val shelvesUp get() = browsing || (!dock.ready() && (touched || apps != null))
     private var travel = 0f
+    /** Called when the focus reaches another part of the page. */
+    var onPlace: ((Place) -> Unit)? = null
+    /** Called when the shelves have what there is to show for now. */
+    var onFilled: (() -> Unit)? = null
+    val hasShelves get() = firstShelf() != null
+    /** While this holds, what is over the page has the remote, and nothing here takes the focus. */
+    var held: Boolean
+        get() = descendantFocusability == FOCUS_BLOCK_DESCENDANTS
+        set(value) { descendantFocusability = if (value) FOCUS_BLOCK_DESCENDANTS else FOCUS_BEFORE_DESCENDANTS }
     private val reveal = Glide(.30f) { placeBar() }
     private var turning: Job? = null
     private var touring: Job? = null
@@ -179,6 +188,12 @@ internal class CinematicHome(
             // On the bar, the picture of the card that was in focus stays.
             if (zone === dock || zone === actionRow) display()
             schedule()
+            onPlace?.invoke(when {
+                zone === navigation -> Place.BAR
+                zone === actionRow -> Place.BUTTONS
+                zone === dock -> Place.DOCK
+                else -> Place.SHELVES
+            })
         }
         onTravel = { progress ->
             val away = (1f - progress * 2.2f).coerceIn(0f, 1f)
@@ -411,6 +426,7 @@ internal class CinematicHome(
         fill(HomeShelf.WATCHLIST, source.localShelves.getValue(HomeShelf.WATCHLIST))
         fill(HomeShelf.WATCHED, source.localShelves.getValue(HomeShelf.WATCHED))
         pendingFocus?.let(::restore)
+        onFilled?.invoke()
     }
 
     /** One shelf per service that is installed on this TV, in the order of the dock. */
@@ -616,6 +632,8 @@ internal class CinematicHome(
             drawable.draw(android.graphics.Canvas(it))
         }
     }
+
+    enum class Place { BAR, BUTTONS, DOCK, SHELVES }
 
     private companion object {
         const val APP = "app:"

@@ -14,7 +14,6 @@ import android.widget.Toast
 import br.com.cineos.launcher.R
 import br.com.cineos.launcher.ui.Cinema
 import br.com.cineos.launcher.ui.Gap
-import br.com.cineos.launcher.ui.TutorialActivity
 import br.com.cineos.launcher.ui.glassDialog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -61,7 +60,7 @@ internal class TmdbSetup(private val activity: Activity, private val scope: Coro
     }
 
     /** The way to the real catalog, with what a first visit to TMDB asks for. */
-    fun guide() = activity.startActivity(TutorialActivity.catalog(activity))
+    fun guide() = activity.startActivity(TmdbGuideActivity.open(activity))
 
     /** What an example answers, since there is no title behind it. */
     fun explainExample(hidden: () -> Unit) {

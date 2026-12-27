@@ -13,7 +13,11 @@ import android.database.sqlite.SQLiteDatabase
 import android.graphics.Rect
 import android.net.Uri
 import android.os.Bundle
+import android.os.SystemClock
+import android.view.KeyEvent
+import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import br.com.cineos.launcher.Dates
 import br.com.cineos.launcher.Language
 import br.com.cineos.launcher.Locality
@@ -54,6 +58,7 @@ import br.com.cineos.launcher.ui.HomeFeed
 import br.com.cineos.launcher.ui.SheetRow
 import br.com.cineos.launcher.ui.Sheet
 import br.com.cineos.launcher.ui.SheetPage
+import br.com.cineos.launcher.ui.Tour
 import br.com.cineos.launcher.ui.sheet
 import org.json.JSONArray
 import org.json.JSONObject
@@ -93,6 +98,10 @@ class MarathonCheck : Instrumentation() {
                 "finished-window" -> {
                     verifyFinishedWindow()
                     "Pergunta Terminou? na tela, com foco, e fechada sem gravar resposta.\n"
+                }
+                "tour-window" -> {
+                    verifyTour()
+                    "Tutorial sobre o Início, do começo ao fim, com as teclas do controle.\n"
                 }
                 "streaming-ux" -> {
                     verifyOfferSections()
@@ -215,7 +224,7 @@ class MarathonCheck : Instrumentation() {
      * Something that watches the Home button may reopen the launcher as soon as the test stops it. Then no activity
      * is created for the test, so it waits for the one that comes to the front instead of a new one.
      */
-    private fun openLauncher(): Activity {
+    private fun openLauncher(tour: Boolean = false): Activity {
         val front = ArrayBlockingQueue<Activity>(1)
         val watcher = object : Application.ActivityLifecycleCallbacks {
             override fun onActivityResumed(activity: Activity) { if (activity is MainActivity) front.offer(activity) }
@@ -227,8 +236,8 @@ class MarathonCheck : Instrumentation() {
             override fun onActivityDestroyed(activity: Activity) = Unit
         }
         val application = targetContext.applicationContext as Application
-        // The tutorial opens over the launcher the first time, and these checks are about what is under it.
-        application.getSharedPreferences("cineos-tutorial", Context.MODE_PRIVATE).edit().putBoolean("seen", true).commit()
+        // The tutorial opens over the launcher the first time, and the other checks are about what is under it.
+        application.getSharedPreferences("cineos-tutorial", Context.MODE_PRIVATE).edit().putBoolean("seen", !tour).commit()
         application.registerActivityLifecycleCallbacks(watcher)
         try {
             application.startActivity(Intent(application, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -640,6 +649,64 @@ class MarathonCheck : Instrumentation() {
             }
         } finally {
             scope.cancel()
+        }
+    }
+
+    /** Each key does what it always does on the page, and the card follows it to the end. */
+    private fun verifyTour() {
+        val activity = openLauncher(tour = true)
+        fun texts(view: View): Sequence<CharSequence> = when {
+            view.visibility != View.VISIBLE -> emptySequence()
+            view is ViewGroup -> (0 until view.childCount).asSequence().flatMap { texts(view.getChildAt(it)) }
+            else -> listOfNotNull((view as? TextView)?.text).asSequence()
+        }
+        fun says(id: Int): Boolean {
+            var found = false
+            runOnMainSync { found = texts(activity.window.decorView).any { it.toString() == activity.getString(id) } }
+            return found
+        }
+        fun expect(id: Int) {
+            val limit = SystemClock.uptimeMillis() + 15_000
+            while (!says(id)) {
+                check(SystemClock.uptimeMillis() < limit) { "O tutorial não chegou a: ${activity.getString(id)}" }
+                Thread.sleep(200)
+            }
+            waitForIdleSync()
+        }
+        fun press(vararg keys: Int) = keys.forEach {
+            sendKeyDownUpSync(it)
+            Thread.sleep(400)
+        }
+        try {
+            expect(R.string.tutorial_welcome_text)
+            press(KeyEvent.KEYCODE_DPAD_CENTER)
+            expect(R.string.tutorial_dock_ok)
+            // The shelves arrive after the apps, and only then there is somewhere to go down to.
+            expect(R.string.tutorial_down)
+            press(KeyEvent.KEYCODE_BACK)
+            expect(R.string.tutorial_welcome_text)
+            press(KeyEvent.KEYCODE_DPAD_CENTER)
+            expect(R.string.tutorial_down)
+            // Whoever goes up first is called back to the shelves.
+            press(KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_UP)
+            expect(R.string.tutorial_bar_clock)
+            press(KeyEvent.KEYCODE_BACK)
+            expect(R.string.tutorial_dock_ok)
+            press(KeyEvent.KEYCODE_DPAD_DOWN)
+            expect(R.string.tutorial_rows_ok)
+            press(KeyEvent.KEYCODE_DPAD_UP)
+            expect(R.string.tutorial_bar_clock)
+            press(KeyEvent.KEYCODE_BACK)
+            expect(R.string.guide_catalog_text)
+            press(KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_CENTER)
+            expect(R.string.tutorial_ready_watch)
+            check(Tour.pending(activity))
+            press(KeyEvent.KEYCODE_DPAD_CENTER)
+            Thread.sleep(1_000)
+            check(!says(R.string.tutorial_ready_watch) && !Tour.pending(activity)) { "O tutorial não terminou." }
+            runOnMainSync { check(activity.currentFocus != null) { "O Início ficou sem foco." } }
+        } finally {
+            runOnMainSync { activity.finish() }
         }
     }
 
