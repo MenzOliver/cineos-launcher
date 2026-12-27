@@ -111,6 +111,19 @@ internal class PersonalStore private constructor(private val context: Context) :
         }
     }
 
+    /** What the library and the marathons say about a title, as TMDB has it now. Nothing that the viewer wrote or chose changes. */
+    fun renew(title: CatalogTitle) = writableDatabase.inTransaction {
+        execSQL("UPDATE $RECORDS SET name = ?, year = ?, poster = ? WHERE $BY_KEY", arrayOf(title.title, title.year, title.poster, *title.key.args()))
+        val all = readMarathons()
+        val updated = all.map { saga ->
+            saga.copy(items = saga.items.map { item ->
+                if (item.title.key != title.key) item
+                else item.copy(title = item.title.copy(title = title.title, year = title.year, poster = title.poster, backdrop = title.backdrop))
+            })
+        }
+        if (updated != all) writeMarathons(updated)
+    }
+
     /** The rating of every title that has one. */
     fun ratings(): Map<MediaKey, Double> = readableDatabase.rawQuery("SELECT kind, tmdb_id, tmdb_rating FROM $RECORDS WHERE tmdb_rating IS NOT NULL", null)
         .use { cursor ->

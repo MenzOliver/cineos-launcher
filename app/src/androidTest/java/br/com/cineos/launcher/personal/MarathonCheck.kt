@@ -22,6 +22,7 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.inspector.WindowInspector
+import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
 import br.com.cineos.launcher.Dates
@@ -34,6 +35,7 @@ import br.com.cineos.launcher.apps.restoreAppFocus
 import br.com.cineos.launcher.apps.OrderedPage
 import br.com.cineos.launcher.apps.PageOrder
 import br.com.cineos.launcher.catalog.CatalogCache
+import br.com.cineos.launcher.catalog.CatalogError
 import br.com.cineos.launcher.catalog.CatalogTitle
 import br.com.cineos.launcher.catalog.Examples
 import br.com.cineos.launcher.catalog.MediaKey
@@ -43,6 +45,7 @@ import br.com.cineos.launcher.catalog.RecommendationInput
 import br.com.cineos.launcher.catalog.RecommendationProfile
 import br.com.cineos.launcher.catalog.RecommendationTraits
 import br.com.cineos.launcher.catalog.TmdbGuideActivity
+import br.com.cineos.launcher.catalog.TmdbKey
 import br.com.cineos.launcher.catalog.TmdbRepository
 import br.com.cineos.launcher.catalog.WatchProvider
 import br.com.cineos.launcher.catalog.WatchProviders
@@ -86,6 +89,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.FutureTask
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.ArrayBlockingQueue
+import java.util.concurrent.ConcurrentHashMap
 import javax.net.ssl.HttpsURLConnection
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
@@ -124,6 +128,10 @@ class MarathonCheck : Instrumentation() {
                 "pairing-window" -> {
                     verifyPairing()
                     "Cadastro do TMDB por QR Code, do tutorial ao fim dele, sem celular nem token de verdade.\n"
+                }
+                "built-in-window" -> {
+                    verifyBuiltIn()
+                    "Catálogo na primeira abertura com o token do CineOS, e o token da pessoa no lugar dele, sem token de verdade.\n"
                 }
                 "streaming-ux" -> {
                     verifyOfferSections()
@@ -442,6 +450,14 @@ class MarathonCheck : Instrumentation() {
             check(cache.read("first") == null && cache.read("second")?.bytes?.first() == 5.toByte())
             cache.write("oversize", ByteArray(7))
             check(cache.read("oversize") == null)
+            fun age(days: Int) = check(cacheDirectory.listFiles()?.single()?.setLastModified(System.currentTimeMillis() - days * 86_400_000L) == true)
+            age(179)
+            check(cache.has("second") && cache.read("second") != null)
+            age(180)
+            check(!cache.has("second") && cache.read("second") == null && cacheDirectory.listFiles()?.size == 0) { "O cache passou de seis meses." }
+            cache.write("old", byteArrayOf(1))
+            age(181)
+            check(CatalogCache(cacheDirectory, 8L, 6).read("another") == null && cacheDirectory.listFiles()?.size == 0)
 
             val early = MarathonItem(title(MediaKind.MOVIE, 1, "Filme antigo", "2000-01-02"))
             val movie = MarathonItem(title(MediaKind.MOVIE, 2, "Filme recente", "2011-01-02"))
@@ -550,6 +566,7 @@ class MarathonCheck : Instrumentation() {
                 check(PersonalFiles.parseBackup(PersonalFiles.encodeBackup(db.backup())).personal.records.any {
                     it.key == series.title.key && it.tmdbRating == 9.0 && it.note == "Local"
                 })
+                verifyRenewal(db, series.title)
             }
             withStore { db ->
                 check(db.pendingTmdb(42, 40).any { it.key == series.title.key })
@@ -589,6 +606,23 @@ class MarathonCheck : Instrumentation() {
         check(Rating.of(Rating.MAX) == 10.0 && Rating.tenths(7.7) == 77 && ratingText(9.0) == "9")
         db.edit(film) { it.rated(null) }
         db.acknowledgeTmdb(42, film.key, TmdbField.RATING, null)
+    }
+
+    /** The name and the pictures follow TMDB. What the viewer wrote, chose or watched stays as it was. */
+    private fun verifyRenewal(db: PersonalStore, known: CatalogTitle) {
+        val before = db.backup()
+        val renewed = known.copy(title = "Nome novo", year = "2006", poster = "/novo.jpg", backdrop = "/cena.jpg")
+        db.renew(renewed)
+        val after = db.backup()
+        check(after.personal.sessions == before.personal.sessions)
+        for (record in before.personal.records) check(after.personal.records.single { it.key == record.key } ==
+            if (record.key == known.key) record.copy(title = record.title.copy(title = "Nome novo", year = "2006", poster = "/novo.jpg")) else record)
+        check(before.marathons.any { saga -> saga.items.any { it.title.key == known.key } })
+        check(after.marathons == before.marathons.map { saga ->
+            saga.copy(items = saga.items.map { if (it.title.key == known.key) it.copy(title = renewed.copy(releaseDate = it.title.releaseDate)) else it })
+        })
+        db.renew(title(MediaKind.MOVIE, 999, "Fora da biblioteca", null))
+        check(db.backup() == after)
     }
 
     private fun verifyStatistics() {
@@ -708,6 +742,16 @@ class MarathonCheck : Instrumentation() {
             waitForIdleSync()
         }
 
+        /** For what is not one key away from the focus. */
+        fun tap(id: Int) {
+            waitForIdleSync()
+            runOnMainSync {
+                val label = views().first { (it as? TextView)?.text?.toString() == activity.getString(id) }
+                generateSequence(label) { it.parent as? View }.first { it.hasOnClickListeners() }.performClick()
+            }
+            waitForIdleSync()
+        }
+
         fun press(vararg keys: Int) = keys.forEach {
             sendKeyDownUpSync(it)
             Thread.sleep(400)
@@ -758,7 +802,7 @@ class MarathonCheck : Instrumentation() {
         val token = "ficticio".repeat(8)
         URL.setURLStreamHandlerFactory { protocol ->
             if (protocol != "https") null else object : URLStreamHandler() {
-                override fun openConnection(address: URL): URLConnection = Tmdb(address, token)
+                override fun openConnection(address: URL): URLConnection = Tmdb(address, setOf(token))
             }
         }
         val activity = openLauncher(tour = true)
@@ -832,15 +876,105 @@ class MarathonCheck : Instrumentation() {
         }
     }
 
-    /** Takes one token, refuses the others and has no titles to give. */
-    private class Tmdb(address: URL, private val token: String) : HttpsURLConnection(address) {
+    /** As the official APK, with a made-up token in it: nothing to set up, and the token of the viewer comes first when there is one. */
+    private fun verifyBuiltIn() {
+        val repository = TmdbRepository.get(targetContext)
+        check(repository.builtIn == null && !runBlocking { repository.configured() }) { "Só em um aparelho sem token, porque o teste apaga o que cadastra." }
+        val builtIn = "embutido".repeat(8)
+        val own = "ficticio".repeat(8)
+        val accepted = ConcurrentHashMap.newKeySet<String>().apply { add(builtIn); add(own) }
+        val asked = ConcurrentHashMap.newKeySet<String>()
+        URL.setURLStreamHandlerFactory { protocol ->
+            if (protocol != "https") null else object : URLStreamHandler() {
+                override fun openConnection(address: URL): URLConnection = Tmdb(address, accepted, titles = true) { asked += it }
+            }
+        }
+        var searches = 0
+        // Each search is new, so the answer never comes from the cache.
+        fun search() = runBlocking { repository.page(null, "busca ${UUID.randomUUID()} ${searches++}", 1) }
+        repository.builtIn = TmdbKey.builtIn(builtIn)
+        val activity = openLauncher(tour = true)
+        val screen = Screen(activity)
+        try {
+            screen.expect(R.string.tutorial_welcome_text)
+            screen.press(KeyEvent.KEYCODE_DPAD_CENTER)
+            screen.expect(R.string.tutorial_down)
+            screen.press(KeyEvent.KEYCODE_DPAD_DOWN)
+            screen.expect(R.string.tutorial_rows_ok)
+            screen.press(KeyEvent.KEYCODE_DPAD_UP)
+            screen.expect(R.string.tutorial_bar_clock)
+            screen.press(KeyEvent.KEYCODE_BACK)
+            // The walk ends here, without a word about tokens.
+            screen.expect(R.string.tutorial_ready_watch)
+            screen.press(KeyEvent.KEYCODE_DPAD_CENTER)
+            Thread.sleep(1_000)
+            check(!Tour.pending(activity)) { "O tutorial não terminou." }
+            check(runBlocking { repository.examples() }.isEmpty()) { "Os exemplos continuaram com o catálogo ligado." }
+            check(search().value?.titles?.single()?.title == "Filme do catálogo" && asked.toSet() == setOf(builtIn))
+
+            runOnMainSync { (activity as MainActivity).openCineOsSettings() }
+            screen.expect(R.string.settings_catalog)
+            repeat(3) { screen.press(KeyEvent.KEYCODE_DPAD_DOWN) }
+            screen.expect(R.string.tmdb_own_detail)
+            check(!screen.says(R.string.tmdb_own_undo) && !screen.says(R.string.tmdb_configure))
+            screen.tap(R.string.tmdb_own)
+            screen.expect(R.string.pairing_manual)
+            screen.tap(R.string.pairing_manual)
+            screen.expect(R.string.tmdb_token_help)
+            check(!screen.says(R.string.tmdb_remove)) { "Não há token da pessoa para remover." }
+            runOnMainSync { screen.views().filterIsInstance<EditText>().single().setText(own) }
+            screen.tap(R.string.tmdb_connect)
+            screen.expect(R.string.tmdb_own_active)
+            screen.expect(R.string.tmdb_own_undo)
+            asked.clear()
+            check(repository.hasOwnToken && search().error == null && asked.toSet() == setOf(own)) { "O token da pessoa não teve precedência." }
+
+            accepted -= own
+            check(search().error == CatalogError.INVALID_TOKEN) { "A recusa do token da pessoa ficou sem aviso." }
+            screen.tap(R.string.tmdb_own_undo)
+            screen.expect(R.string.tmdb_own_detail)
+            asked.clear()
+            check(!repository.hasOwnToken && search().error == null && asked.toSet() == setOf(builtIn)) { "O catálogo não voltou ao token do CineOS." }
+            runOnMainSync { check(activity.currentFocus != null) { "As Configurações ficaram sem foco." } }
+
+            accepted.clear()
+            check(search().error == CatalogError.BUILT_IN_REFUSED)
+            asked.clear()
+            check(search().error == CatalogError.BUILT_IN_REFUSED && asked.isEmpty()) { "O CineOS insistiu com um token recusado." }
+            // From here on it is as if there were no token in the APK, except that the page says why.
+            check(!repository.ready && !runBlocking { repository.configured() } && runBlocking { repository.examples() }.size == 14)
+            runOnMainSync { activity.startActivity(TmdbGuideActivity.open(activity)) }
+            screen.expect(R.string.tmdb_built_in_refused)
+            screen.expect(R.string.pairing_tutorial_hint)
+            screen.press(KeyEvent.KEYCODE_BACK)
+            // The token of the viewer is the way out, and it does not wait for the pause above.
+            accepted += own
+            check(runBlocking { repository.updateToken(own) } == null && search().error == null)
+            accepted += builtIn
+            check(runBlocking { repository.updateToken(null) } == null && search().error == null && repository.ready) { "O token do CineOS não voltou a valer." }
+        } finally {
+            runBlocking { repository.updateToken(null) }
+            repository.builtIn = null
+            runOnMainSync { activity.finish() }
+        }
+    }
+
+    /** Takes some tokens and refuses the others. With [titles], it has one film and one series, and they answer everything. */
+    private class Tmdb(address: URL, private val accepted: Set<String>, private val titles: Boolean = false,
+                       private val asked: (String) -> Unit = {}) : HttpsURLConnection(address) {
         private var credential: String? = null
-        private val known get() = url.host == "api.themoviedb.org" && url.path == "/3/configuration"
-        override fun setRequestProperty(key: String, value: String?) { if (key == "Authorization") credential = value }
-        override fun getResponseCode() = if (credential != "Bearer $token") 401 else if (known) 200 else 404
+        private val known get() = url.host == "api.themoviedb.org" && (titles || url.path == "/3/configuration")
+        override fun setRequestProperty(key: String, value: String?) { if (key == "Authorization") credential = value?.removePrefix("Bearer ") }
+        override fun getResponseCode(): Int {
+            val token = credential ?: return 404
+            asked(token)
+            return if (token !in accepted) 401 else if (known) 200 else 404
+        }
         override fun getContentLength() = -1
         override fun getHeaderField(name: String?): String? = null
-        override fun getInputStream() = """{"images":{}}""".byteInputStream()
+        override fun getInputStream() = (if (titles) """{"images":{},"genres":[],"total_pages":1,"results":[
+            {"id":11,"media_type":"movie","title":"Filme do catálogo","name":"Série do catálogo","release_date":"2026-01-02","first_air_date":"2026-01-02"}]}"""
+            else """{"images":{}}""").byteInputStream()
         override fun connect() = Unit
         override fun disconnect() = Unit
         override fun usingProxy() = false

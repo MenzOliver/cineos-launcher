@@ -67,7 +67,9 @@ internal class Tour(
     }
     private var step = from?.let(Step::valueOf) ?: Step.WELCOME
     private var first: Button? = null
-    private var connected = false
+    private val repository = TmdbRepository.get(activity)
+    /** With a token in the APK, there is nothing to set up on the way. */
+    private var connected = repository.ready
     /** Without shelves to go down to, the walk goes straight up. */
     private var shelves = home.hasShelves
     private var browsed = false
@@ -82,6 +84,8 @@ internal class Tour(
         })
         home.onPlace = ::arrived
         home.onFilled = {
+            // By now, TMDB may have refused the token of the APK.
+            refresh()
             if (shelves != home.hasShelves) {
                 shelves = home.hasShelves
                 if (!step.asks) show()
@@ -103,7 +107,7 @@ internal class Tour(
     /** The token may have come from the phone, from the remote or from another page. With it, the last step opens by itself. */
     fun refresh() {
         scope.launch {
-            val now = TmdbRepository.get(activity).configured()
+            val now = repository.configured()
             if (now == connected) return@launch
             connected = now
             if (step == Step.CATALOG && now) go(Step.READY) else show()
@@ -176,7 +180,7 @@ internal class Tour(
         })
         when (step) {
             Step.WELCOME -> R.string.tutorial_welcome_text
-            Step.CATALOG -> R.string.guide_catalog_text
+            Step.CATALOG -> repository.request
             else -> null
         }?.let { tv.add(card, paragraph(it, 14), Gap.BUTTON) }
         step.lines.forEachIndexed { index, line -> tv.add(card, line(line), if (index == 0) Gap.BLOCK else Gap.BUTTON) }

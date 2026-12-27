@@ -67,7 +67,7 @@ class TmdbGuideActivity : CinemaActivity() {
         val title = if (connected) R.string.guide_connected else R.string.guide_catalog
         words.removeAllViews()
         tv.add(words, tv.heading(getString(title), 34).apply { letterSpacing = -.02f })
-        tv.add(words, tv.text(getString(if (connected) R.string.guide_connected_text else R.string.guide_catalog_text), 16, color = tv.soft).apply {
+        tv.add(words, tv.text(getString(if (connected) R.string.guide_connected_text else repository.request), 16, color = tv.soft).apply {
             setLineSpacing(tv.px(Gap.LINE).toFloat(), 1f)
         }, Gap.BUTTON)
         val actions = tv.row()

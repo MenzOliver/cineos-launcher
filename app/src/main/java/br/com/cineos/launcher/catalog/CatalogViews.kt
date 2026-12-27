@@ -20,6 +20,7 @@ internal fun Activity.label(size: Float, heading: Boolean = false): TextView = T
 internal fun CatalogError.message(): Int = when (this) {
     CatalogError.NO_TOKEN -> R.string.tmdb_missing_token
     CatalogError.INVALID_TOKEN -> R.string.tmdb_invalid_token
+    CatalogError.BUILT_IN_REFUSED -> R.string.tmdb_built_in_refused
     CatalogError.RATE_LIMIT -> R.string.tmdb_rate_limit
     CatalogError.CONNECTION -> R.string.tmdb_offline
     CatalogError.SERVICE -> R.string.tmdb_service_error

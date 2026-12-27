@@ -11,7 +11,7 @@
 
     <string name="tutorial">Tutorial</string>
     <string name="tutorial_summary">How to use CineOS</string>
-    <string name="tutorial_about">What you see the first time CineOS opens: a walk around Home with the remote in your hand, and the setup of the catalog.</string>
+    <string name="tutorial_about">What you see the first time CineOS opens: a walk around Home with the remote in your hand.</string>
     <string name="tutorial_open">See the tutorial</string>
     <string name="tutorial_step">Step %1$d of %2$d</string>
     <string name="tutorial_start">Start</string>
@@ -45,7 +45,7 @@
     <string name="tutorial_ready_again">To see this again: clock, Settings, Tutorial</string>
 
     <string name="guide_catalog">Turn on the catalog</string>
-    <string name="guide_catalog_text">Posters, synopses and suggestions come from TMDB. Each person uses their own token, which is free. Until then, the screens show sample titles.</string>
+    <string name="guide_catalog_text">Posters, synopses and suggestions come from TMDB. This version of CineOS needs your own token, which is free. Until then, the screens show sample titles.</string>
     <string name="guide_account">Create your account</string>
     <string name="guide_account_text">Then request a key for personal use</string>
     <string name="guide_token">Copy the API Read Access Token</string>

@@ -14,7 +14,7 @@
     <string name="catalog_episode_number">Episódio %1$d</string>
     <string name="catalog_episode_label">%1$d. %2$s</string>
     <string name="tmdb_name" translatable="false">The Movie Database</string>
-    <string name="tmdb_attribution" translatable="false">This product uses the TMDB API but is not endorsed or certified by TMDB.</string>
+    <string name="tmdb_attribution" translatable="false">This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</string>
     <string name="tmdb_configure">Token do TMDB</string>
     <string name="tmdb_token_hint">Token de leitura da API</string>
     <string name="tmdb_token_help">Copie o API Read Access Token das configurações da sua conta no site do TMDB.</string>
@@ -25,6 +25,14 @@
     <string name="tmdb_connected">TMDB conectado.</string>
     <string name="tmdb_missing_token">Configure o TMDB para carregar filmes e séries.</string>
     <string name="tmdb_invalid_token">O TMDB recusou o token. Confira o token de leitura nas configurações da conta.</string>
+    <string name="tmdb_built_in_refused">O TMDB recusou o token que vem com o CineOS. Procure uma versão nova do aplicativo ou use o seu próprio token.</string>
+    <string name="tmdb_own">Usar o meu token do TMDB</string>
+    <string name="tmdb_own_detail">Opção avançada. Vale no lugar do que vem com o CineOS</string>
+    <string name="tmdb_own_active">O seu está em uso. Escolha para trocar</string>
+    <string name="tmdb_own_undo">Voltar ao token do CineOS</string>
+    <string name="tmdb_own_undo_detail">Remove o seu desta TV</string>
+    <string name="tmdb_own_removed">Token removido. O catálogo continua com o do CineOS.</string>
+    <string name="tmdb_own_optional">O catálogo já funciona sem cadastro. O seu token é opcional e vale no lugar do que vem com o CineOS.</string>
     <string name="tmdb_token_format">Cole o API Read Access Token completo.</string>
     <string name="tmdb_rate_limit">O TMDB limitou as consultas. Aguarde um momento e tente novamente.</string>
     <string name="tmdb_offline">Sem conexão com o TMDB. Verifique a rede e tente novamente.</string>

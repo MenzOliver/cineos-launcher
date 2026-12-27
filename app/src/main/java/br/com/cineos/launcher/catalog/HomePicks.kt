@@ -229,7 +229,8 @@ internal class HomePicks private constructor(context: Context, private val lane:
         item.key()?.let { it to item.optLong("day") }
     }.filter { day - it.second < 3 * WEEK }.toMap()
 
-    private fun read(): List<Pick> = objects(lane.prefix + PICKS).mapNotNull { item ->
+    /** Without the network an old suggestion stays, but never for longer than TMDB allows. */
+    private fun read(): List<Pick> = objects(lane.prefix + PICKS).filter { LocalDate.now().toEpochDay() - it.optLong("day") < HALF_YEAR }.mapNotNull { item ->
         val key = item.key() ?: return@mapNotNull null
         Pick(CatalogTitle(key, item.text("title") ?: return@mapNotNull null, item.optString("year"), item.text("poster"), item.text("backdrop")),
             PickCause.entries.firstOrNull { it.name == item.optString("cause") } ?: PickCause.TASTE, item.text("subject"),
@@ -256,6 +257,7 @@ internal class HomePicks private constructor(context: Context, private val lane:
 
     companion object {
         const val WEEK = 7
+        private const val HALF_YEAR = 180
         private const val FILE = "cineos-home-picks"
         private const val ROOM = 16
         private const val SHORTLIST = 40

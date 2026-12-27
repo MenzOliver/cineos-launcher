@@ -23,7 +23,7 @@ import java.io.IOException
 import java.time.LocalDate
 import kotlin.coroutines.coroutineContext
 
-/** The little that sums and suggestions need to know about a title. It is kept for good, unlike the pages of the catalog. */
+/** The little that sums and suggestions need to know about a title. It outlives the pages of the catalog, and is asked for again before six months. */
 internal data class TitleFacts(
     val minutes: Int?, val episodes: Int?, val genres: List<String>, val directors: List<String>, val actors: List<String>,
     val directorIds: Map<String, Int> = emptyMap(), val collection: Int? = null,
@@ -47,7 +47,8 @@ internal class TitleFactsStore private constructor(context: Context) {
     suspend fun known(): Map<MediaKey, TitleFacts> = withContext(Dispatchers.IO) { gate.withLock { load().toMap() } }
 
     /**
-     * Asks the catalog for the missing ones, a few at a time, and then again for those that may have changed since last week.
+     * Asks the catalog for the missing ones, a few at a time, and then again for those that may have changed since last week
+     * and for the oldest ones.
      * What it cannot answer now is left for the next visit.
      */
     suspend fun gather(keys: Collection<MediaKey>, limit: Int = Int.MAX_VALUE, onStep: suspend (Map<MediaKey, TitleFacts>) -> Unit = {}): Map<MediaKey, TitleFacts> =
@@ -55,7 +56,7 @@ internal class TitleFactsStore private constructor(context: Context) {
             val have = known()
             val today = LocalDate.now().toEpochDay()
             val wanted = keys.distinct()
-            val old = wanted.filter { key -> have[key]?.let { it.open && today - it.day >= WEEK } == true }
+            val old = wanted.filter { key -> have[key]?.let { today - it.day >= if (it.open) WEEK else RENEWAL } == true }
             val missing = (wanted.filter { it !in have } + old).take(limit)
             for (batch in missing.chunked(STEP)) {
                 val found = coroutineScope {
@@ -78,10 +79,13 @@ internal class TitleFactsStore private constructor(context: Context) {
         val found = hashMapOf<MediaKey, TitleFacts>()
         try {
             val root = JSONObject(file.readFully().decodeToString())
+            val today = LocalDate.now().toEpochDay()
             for (name in root.keys()) {
                 val kind = MediaKind.entries.firstOrNull { it.path == name.substringBefore('/') } ?: continue
                 val id = name.substringAfter('/').toIntOrNull() ?: continue
                 val item = root.getJSONObject(name)
+                // TMDB lets nobody keep its content for more than six months.
+                if (today - item.optLong("t") >= HALF_YEAR) continue
                 fun list(key: String) = item.optJSONArray(key)?.let { all -> List(all.length()) { all.getString(it) } }.orEmpty()
                 found[MediaKey(kind, id)] = TitleFacts(item.optInt("m").takeIf { it > 0 }, item.optInt("e").takeIf { it > 0 }, list("g"), list("d"), list("a"),
                     list("d").zip(item.optJSONArray("i")?.let { all -> List(all.length()) { all.optInt(it) } }.orEmpty()).filter { it.second > 0 }.toMap(),
@@ -117,6 +121,8 @@ internal class TitleFactsStore private constructor(context: Context) {
     companion object {
         private const val STEP = 12
         private const val WEEK = 7
+        private const val RENEWAL = 120
+        private const val HALF_YEAR = 180
         @Volatile private var instance: TitleFactsStore? = null
 
         fun get(context: Context): TitleFactsStore = instance ?: synchronized(this) {

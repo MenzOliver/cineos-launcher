@@ -11,6 +11,15 @@ val releaseKey = rootProject.file("keystore.properties").takeIf { it.isFile }?.l
     Properties().apply { file.reader().use(::load) }
 }
 
+// The token of the catalog that comes with the published APK stays outside of Git too. Without the file, the APK has none.
+val catalogToken = rootProject.file("tmdb.properties").takeIf { it.isFile }?.let { file ->
+    Properties().apply { file.reader().use(::load) }.getProperty("tmdb.readToken")?.trim()
+}.orEmpty()
+// The message never repeats what is in the file.
+require(catalogToken.isEmpty() || catalogToken.matches(Regex("eyJ[A-Za-z0-9._-]+"))) {
+    "tmdb.readToken, in tmdb.properties, has to be the API Read Access Token, the long one that starts with eyJ."
+}
+
 val pairingTest = providers.gradleProperty("isolatedPairingTest").orNull == "true"
 
 android {
@@ -22,9 +31,13 @@ android {
         minSdk = 28
         targetSdk = 35
         // Goes up by one in every published APK. Android refuses an update whose number is lower.
-        versionCode = 24
-        versionName = "1.3.0-beta.4"
+        versionCode = 25
+        versionName = "1.3.0-beta.5"
         testInstrumentationRunner = "br.com.cineos.launcher.personal.MarathonCheck"
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     signingConfigs {
@@ -43,7 +56,11 @@ android {
             versionNameSuffix = "-qr-test"
             resValue("string", "app_name", "CineOS QR Test")
         }
+        debug {
+            buildConfigField("String", "TMDB_READ_TOKEN", "\"\"")
+        }
         release {
+            buildConfigField("String", "TMDB_READ_TOKEN", "\"${if (pairingTest) "" else catalogToken}\"")
             // Without the published key, the APK gets the debug key of this computer and does not update a published one.
             signingConfig = signingConfigs.findByName("published")?.takeUnless { pairingTest } ?: signingConfigs.getByName("debug")
             isMinifyEnabled = true

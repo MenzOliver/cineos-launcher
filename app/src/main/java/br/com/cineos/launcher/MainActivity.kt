@@ -37,6 +37,7 @@ import br.com.cineos.launcher.personal.PersonalActivity
 import br.com.cineos.launcher.personal.PersonalSnapshot
 import br.com.cineos.launcher.personal.PersonalStore
 import br.com.cineos.launcher.personal.SeriesProgress
+import br.com.cineos.launcher.personal.TitleCopies
 import br.com.cineos.launcher.streaming.StreamingService
 import br.com.cineos.launcher.streaming.StreamingSetup
 import br.com.cineos.launcher.ui.AppArtwork
@@ -350,9 +351,14 @@ class MainActivity : CinemaActivity() {
     }
 
     /** However the token arrives, the Início and the tutorial go on from it at once. */
-    private fun connectCatalog() = setup.configure {
+    private fun connectCatalog() = setup.configure(::catalogChanged)
+
+    private fun catalogChanged() {
         refreshHome()
         tour?.refresh()
+        if (page != Page.SETTINGS) return
+        showSettings()
+        settingsPage.focusCurrent()
     }
 
     private fun refreshHome() {
@@ -394,7 +400,8 @@ class MainActivity : CinemaActivity() {
             // First what this TV already knows, then what is popular, and at last what takes several answers from the catalog.
             discovery = discovery.copy(leads = leads, picks = kept, examples = examples.await())
             home.showFeed(feed, discovery)
-            discovery = feed.discover(tmdb, leads, kept).copy(examples = examples.await())
+            // TMDB may have refused the token of the APK just now, and then there is room for the examples.
+            discovery = feed.discover(tmdb, leads, kept).copy(examples = tmdb.examples())
             home.showFeed(feed, discovery)
             home.showServices(feed)
             withContext(Dispatchers.Default) { feed.advanced(progress) }.let { advanced ->
@@ -414,6 +421,8 @@ class MainActivity : CinemaActivity() {
                 discovery = discovery.copy(picks = picks)
                 home.showFeed(feed, discovery)
             }
+            // Nobody waits for this, so it comes after everything that is on the screen.
+            TitleCopies(applicationContext).renew(today)
         }
     }
 
@@ -596,6 +605,8 @@ class MainActivity : CinemaActivity() {
         fun section(key: String, title: Int, symbol: Int, summary: CharSequence, text: Int, extra: (() -> View)? = null, rows: () -> List<SheetRow>) =
             SettingsPage.Section(key, getString(title), summary, getString(text), symbol, extra, rows = rows)
         val hidden = apps.orEmpty().count { it.packageName in preferences.hidden }
+        // With a token in the APK, entering another one is something extra, after everything else about the catalog.
+        val builtIn = tmdb.ready
         val backgrounds = listOfNotNull(
             R.string.background_cinema to Backdrop.CINEMA, R.string.background_ocean to Backdrop.OCEAN,
             R.string.background_forest to Backdrop.FOREST, (R.string.background_photo to Backdrop.PHOTO).takeIf { hasPhoto },
@@ -624,13 +635,18 @@ class MainActivity : CinemaActivity() {
             section("tmdb", R.string.settings_catalog, R.drawable.ic_clapperboard, getString(R.string.settings_catalog_summary), R.string.settings_catalog_text) {
                 listOfNotNull(
                     line(R.string.tmdb_account, R.drawable.ic_circle_user, getString(R.string.settings_account_detail)) { startActivity(Intent(this, TmdbAccountActivity::class.java)) },
-                    line(R.string.tmdb_configure, R.drawable.ic_key_round, getString(R.string.settings_token_detail), action = ::connectCatalog),
-                    if (Examples.hidden(this)) line(R.string.example_show, R.drawable.ic_eye, getString(R.string.example_show_text)) {
+                    if (builtIn) null else line(R.string.tmdb_configure, R.drawable.ic_key_round, getString(R.string.settings_token_detail), action = ::connectCatalog),
+                    if (!builtIn && Examples.hidden(this)) line(R.string.example_show, R.drawable.ic_eye, getString(R.string.example_show_text)) {
                         Examples.hide(this, false)
                         showSettings()
                         settingsPage.focusCurrent()
                     } else null,
                     line(R.string.links_title, R.drawable.ic_link, links.summary) { links.configure { showSettings() } },
+                    if (builtIn) line(R.string.tmdb_own, R.drawable.ic_key_round,
+                        getString(if (tmdb.hasOwnToken) R.string.tmdb_own_active else R.string.tmdb_own_detail), action = ::connectCatalog) else null,
+                    if (builtIn && tmdb.hasOwnToken) line(R.string.tmdb_own_undo, R.drawable.ic_undo_2, getString(R.string.tmdb_own_undo_detail), opens = false) {
+                        setup.remove(::catalogChanged)
+                    } else null,
                 )
             },
             section("locality", R.string.locality, R.drawable.ic_languages, getString(R.string.locality_summary, Locality.language.label, Locality.countryName()),

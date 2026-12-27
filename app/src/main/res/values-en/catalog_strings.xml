@@ -23,6 +23,14 @@
     <string name="tmdb_connected">TMDB connected.</string>
     <string name="tmdb_missing_token">Set up TMDB to load movies and series.</string>
     <string name="tmdb_invalid_token">TMDB refused the token. Check the read access token in your account settings.</string>
+    <string name="tmdb_built_in_refused">TMDB refused the token that comes with CineOS. Look for a new version of the app or use your own token.</string>
+    <string name="tmdb_own">Use my own TMDB token</string>
+    <string name="tmdb_own_detail">Advanced. Replaces the one that comes with CineOS</string>
+    <string name="tmdb_own_active">Yours is in use. Select to change it</string>
+    <string name="tmdb_own_undo">Go back to the CineOS token</string>
+    <string name="tmdb_own_undo_detail">Removes yours from this TV</string>
+    <string name="tmdb_own_removed">Token removed. The catalog goes on with the one from CineOS.</string>
+    <string name="tmdb_own_optional">The catalog already works without any setup. Your own token is optional and replaces the one that comes with CineOS.</string>
     <string name="tmdb_token_format">Paste the whole API Read Access Token.</string>
     <string name="tmdb_rate_limit">TMDB limited the requests. Wait a moment and try again.</string>
     <string name="tmdb_offline">No connection to TMDB. Check the network and try again.</string>

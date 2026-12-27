@@ -13,12 +13,16 @@ import javax.crypto.spec.GCMParameterSpec
 internal class TmdbTokenStore(context: Context, private val slot: String = "token") {
     private val store = SecureTokenStore(context, "tmdb_access", slot,
         if (slot == "token") "cineos_tmdb_access" else "cineos_tmdb_$slot")
+    val kept: Boolean get() = store.kept
     fun read(): String? = store.read()
     fun write(token: String?): Boolean = store.write(token)
 }
 
 internal class SecureTokenStore(context: Context, name: String, private val slot: String, private val keyAlias: String) {
     private val prefs = context.getSharedPreferences(name, Context.MODE_PRIVATE)
+    /** There is something to read, without opening it. */
+    val kept: Boolean get() = prefs.contains(slot)
+
     fun read(): String? {
         val encoded = prefs.getString(slot, null) ?: return null
         val parts = encoded.split(':', limit = 2)

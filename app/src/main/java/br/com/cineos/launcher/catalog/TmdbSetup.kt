@@ -26,7 +26,10 @@ internal class TmdbSetup(private val activity: Activity, private val scope: Coro
 
     fun configure(done: () -> Unit) {
         if (working) return
-        glassDialog(activity, tv.px(520)).setTitle(R.string.pairing_choose).setMessage(R.string.pairing_options)
+        val options = activity.getString(R.string.pairing_options)
+        // With a catalog that already works, nobody should think that this has to be done.
+        val message = if (repository.ready) activity.getString(R.string.tmdb_own_optional) + "\n\n" + options else options
+        glassDialog(activity, tv.px(520)).setTitle(R.string.pairing_choose).setMessage(message)
             .setPositiveButton(R.string.pairing_phone) { _, _ -> TmdbPairingDialog(activity, repository).show(done) }
             .setNeutralButton(R.string.pairing_manual) { _, _ -> manual(done) }
             .setNegativeButton(android.R.string.cancel, null).show()
@@ -47,8 +50,9 @@ internal class TmdbSetup(private val activity: Activity, private val scope: Coro
         }
         val dialog = glassDialog(activity).setTitle(R.string.tmdb_configure).setMessage(R.string.tmdb_token_help).setView(input)
             .setPositiveButton(R.string.tmdb_connect, null)
-            .setNeutralButton(R.string.tmdb_remove) { _, _ -> save(null, done) }
-            .setNegativeButton(android.R.string.cancel, null).create()
+            .setNegativeButton(android.R.string.cancel, null).apply {
+                if (repository.hasOwnToken) setNeutralButton(R.string.tmdb_remove) { _, _ -> remove(done) }
+            }.create()
         fun accept() {
             val token = input.text.toString().trim().removePrefix("Bearer ").trim()
             if (!TmdbRepository.isTokenFormatValid(token)) {
@@ -67,6 +71,11 @@ internal class TmdbSetup(private val activity: Activity, private val scope: Coro
         dialog.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         dialog.show()
         dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener { accept() }
+    }
+
+    /** Without the token of the viewer, the catalog goes on with the one that came with the CineOS, when there is one. */
+    fun remove(done: () -> Unit) {
+        if (!working) save(null, done)
     }
 
     /** The way to the real catalog, with what a first visit to TMDB asks for. */
@@ -97,7 +106,11 @@ internal class TmdbSetup(private val activity: Activity, private val scope: Coro
             if (error != null) glassDialog(activity).setTitle(R.string.tmdb_configure).setMessage(error.message())
                 .setPositiveButton(R.string.streaming_close, null).show()
             else {
-                Toast.makeText(activity, if (token == null) R.string.tmdb_removed else R.string.tmdb_connected, Toast.LENGTH_SHORT).show()
+                Toast.makeText(activity, when {
+                    token != null -> R.string.tmdb_connected
+                    repository.ready -> R.string.tmdb_own_removed
+                    else -> R.string.tmdb_removed
+                }, Toast.LENGTH_SHORT).show()
                 done()
             }
         }

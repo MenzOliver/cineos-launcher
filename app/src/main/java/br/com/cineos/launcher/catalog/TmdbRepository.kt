@@ -12,6 +12,7 @@ import android.net.Uri
 import android.os.Process
 import android.os.SystemClock
 import android.util.LruCache
+import br.com.cineos.launcher.BuildConfig
 import br.com.cineos.launcher.Language
 import br.com.cineos.launcher.Locality
 import br.com.cineos.launcher.R
@@ -62,7 +63,15 @@ internal class TmdbRepository private constructor(private val context: Context) 
     private val surface = context.getColor(R.color.cinema_surface)
     private val ink = context.getColor(R.color.cinema_on_surface)
     private val network = Semaphore(3)
-    private var token: String? = null
+    /** Only the official APK brings one. A test may put another in its place. */
+    @Volatile var builtIn: TmdbKey? = TmdbKey.builtIn(BuildConfig.TMDB_READ_TOKEN)
+    /** Since the last answer to [builtIn]. The CineOS then goes back to asking for the token of the viewer. */
+    @Volatile private var refused = false
+    /** The catalog works by itself, without anyone entering a token. */
+    val ready: Boolean get() = builtIn != null && !refused
+    /** Why someone has to enter a token, when it is not [ready]. */
+    val request: Int get() = if (builtIn == null) R.string.guide_catalog_text else R.string.tmdb_built_in_refused
+    private var ownToken: String? = null
     private var tokenLoaded = false
     private var cooldown = 0L
     private var deferredError = CatalogError.RATE_LIMIT
@@ -90,7 +99,7 @@ internal class TmdbRepository private constructor(private val context: Context) 
             coroutineContext.ensureActive()
             val persist = {
                 if (!tokenStore.write(value)) false else {
-                    token = value
+                    ownToken = value
                     tokenLoaded = true
                     cooldown = 0
                     imageConfig = null
@@ -103,10 +112,13 @@ internal class TmdbRepository private constructor(private val context: Context) 
         }
     }
 
-    /** There is a token on this TV. Only a request can tell whether TMDB still takes it. */
-    suspend fun configured(): Boolean = withContext(Dispatchers.IO) { requestLock.withLock { loadToken() != null } }
+    /** There is a token to ask with. Only a request can tell whether TMDB still takes the one of the viewer. */
+    suspend fun configured(): Boolean = withContext(Dispatchers.IO) { requestLock.withLock { loadKey()?.own == true || ready } }
 
-    /** What fills the pages while there is no token on this TV. Empty from then on, or when the viewer does not want them. */
+    /** Someone entered a token on this TV, and it is the one in use. */
+    val hasOwnToken: Boolean get() = tokenStore.kept
+
+    /** What fills the pages while there is no token to ask with. Empty from then on, or when the viewer does not want them. */
     suspend fun examples(kind: MediaKind? = null): List<CatalogTitle> =
         if (configured() || Examples.hidden(context)) emptyList() else Examples.titles(context, kind)
 
@@ -469,18 +481,22 @@ internal class TmdbRepository private constructor(private val context: Context) 
             freshJson(url, maxAge)?.let { return@withPermit CatalogResult(it) }
             val stale = metadata.read(url)?.let { parseJson(it.bytes) }
             val (credential, blocked) = requestLock.withLock {
-                loadToken() to deferredError.takeIf { SystemClock.elapsedRealtime() < cooldown }
+                loadKey() to deferredError.takeIf { SystemClock.elapsedRealtime() < cooldown }
             }
             if (credential == null) return@withPermit CatalogResult(stale, CatalogError.NO_TOKEN)
             if (blocked != null) return@withPermit CatalogResult(stale, blocked)
             try {
-                val bytes = download(url, MIB, credential)
+                val bytes = download(url, MIB, credential.token)
                 val response = parseJson(bytes) ?: return@withPermit CatalogResult(stale, CatalogError.SERVICE)
                 metadata.write(url, bytes)
+                if (!credential.own) refused = false
                 CatalogResult(response)
             } catch (error: RequestFailure) {
-                requestLock.withLock { deferRequests(error.reason, error.delay) }
-                CatalogResult(stale, error.reason)
+                val reason = if (error.reason == CatalogError.INVALID_TOKEN) credential.refusal else error.reason
+                // Nobody here can correct the token that came with the CineOS, so TMDB does not hear about it on every page.
+                val delay = if (reason == CatalogError.BUILT_IN_REFUSED) REFUSAL_DELAY.also { refused = true } else error.delay
+                requestLock.withLock { deferRequests(reason, delay) }
+                CatalogResult(stale, reason)
             } catch (_: IOException) {
                 requestLock.withLock { deferRequests(CatalogError.CONNECTION, RECOVERY_DELAY) }
                 CatalogResult(stale, CatalogError.CONNECTION)
@@ -492,12 +508,12 @@ internal class TmdbRepository private constructor(private val context: Context) 
         metadata.read(url)?.takeIf { it.age < maxAge }?.let { parseJson(it.bytes) }
 
     /** Call with [requestLock] held. */
-    private fun loadToken(): String? {
+    private fun loadKey(): TmdbKey? {
         if (!tokenLoaded) {
-            token = tokenStore.read()
+            ownToken = tokenStore.read()
             tokenLoaded = true
         }
-        return token
+        return TmdbKey.choose(ownToken, builtIn)
     }
 
     private fun deferRequests(reason: CatalogError, delay: Long) {
@@ -522,9 +538,9 @@ internal class TmdbRepository private constructor(private val context: Context) 
         // Account traffic keeps its order without holding back the catalog.
         accountLock.withLock {
             val credential = requestLock.withLock {
-                val current = loadToken() ?: throw TmdbAccountError(missingAppToken = true)
+                val current = loadKey() ?: throw TmdbAccountError(missingAppToken = true)
                 if (SystemClock.elapsedRealtime() < cooldown) throw TmdbAccountError()
-                current
+                current.token
             }
             try {
                 val bytes = download(apiUrl(path, params), MIB, credential, method, body, privateRequest = true)
@@ -622,6 +638,7 @@ internal class TmdbRepository private constructor(private val context: Context) 
         private const val HOUR = 60 * 60 * 1_000L
         private const val DAY = 24 * HOUR
         private const val RECOVERY_DELAY = 8_000L
+        private const val REFUSAL_DELAY = 60_000L
         private const val SHOTS = 3
         private const val SHOT_CANDIDATES = 10
         private const val SAME_PHOTO = .55f

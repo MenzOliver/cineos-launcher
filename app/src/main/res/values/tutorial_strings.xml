@@ -11,7 +11,7 @@
 
     <string name="tutorial">Tutorial</string>
     <string name="tutorial_summary">Como usar o CineOS</string>
-    <string name="tutorial_about">O que aparece na primeira vez que o CineOS abre: uma volta pelo Início, com o controle na mão, e o cadastro do catálogo.</string>
+    <string name="tutorial_about">O que aparece na primeira vez que o CineOS abre: uma volta pelo Início, com o controle na mão.</string>
     <string name="tutorial_open">Ver o tutorial</string>
     <string name="tutorial_step">Passo %1$d de %2$d</string>
     <string name="tutorial_start">Começar</string>
@@ -45,7 +45,7 @@
     <string name="tutorial_ready_again">Para rever: relógio, Configurações, Tutorial</string>
 
     <string name="guide_catalog">Ligue o catálogo</string>
-    <string name="guide_catalog_text">Capas, sinopses e sugestões vêm do TMDB. Cada pessoa usa o próprio token, que é gratuito. Até lá, as telas mostram títulos de exemplo.</string>
+    <string name="guide_catalog_text">Capas, sinopses e sugestões vêm do TMDB. Esta versão do CineOS precisa do seu próprio token, que é gratuito. Até lá, as telas mostram títulos de exemplo.</string>
     <string name="guide_account">Crie a sua conta</string>
     <string name="guide_account_text">Depois, peça uma chave de uso pessoal</string>
     <string name="guide_token">Copie o API Read Access Token</string>

@@ -4,6 +4,7 @@
 /.tools/
 /local.properties
 keystore.properties
+tmdb.properties
 **/build/
 *.apk
 *.iml

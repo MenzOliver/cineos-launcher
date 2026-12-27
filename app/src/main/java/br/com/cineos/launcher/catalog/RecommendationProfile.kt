@@ -138,6 +138,14 @@ internal class RecommendationProfileStore(context: Context) {
         }).toString()).apply()
     }
 
+    /** The same choice, with what TMDB says about the title now. */
+    fun renew(title: CatalogTitle) = synchronized(preferences) {
+        val choices = read("feedback")
+        val old = choices.firstOrNull { it.mediaKey() == title.key } ?: return@synchronized
+        old.put("title", title.title).put("year", title.year).put("poster", title.poster).put("backdrop", title.backdrop)
+        preferences.edit().putString("feedback", JSONArray(choices).toString()).apply()
+    }
+
     fun learned(): Map<MediaKey, RecommendationTraits> = read("profile").mapNotNull { entry ->
         val key = entry.mediaKey() ?: return@mapNotNull null
         key to RecommendationTraits(entry.list("genres").map(::genreKey), entry.list("actors"), entry.list("directors"),

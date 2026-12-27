@@ -157,7 +157,7 @@ class CatalogActivity : CinemaActivity() {
             val first = repository.page(mode, "", 1, filter?.id)
             val titles = first.value?.titles.orEmpty()
             if (titles.isEmpty()) {
-                val examples = if (first.error == CatalogError.NO_TOKEN) repository.examples(mode) else emptyList()
+                val examples = if (first.error == CatalogError.NO_TOKEN || first.error == CatalogError.BUILT_IN_REFUSED) repository.examples(mode) else emptyList()
                 return@launch if (examples.isEmpty()) showProblem(first.error) else showExamples(owner, examples)
             }
             feature(titles.firstOrNull { it.backdrop != null } ?: titles.first())
@@ -248,7 +248,7 @@ class CatalogActivity : CinemaActivity() {
     }
 
     private fun showProblem(error: CatalogError?) {
-        val needsToken = error == CatalogError.NO_TOKEN || error == CatalogError.INVALID_TOKEN
+        val needsToken = error in listOf(CatalogError.NO_TOKEN, CatalogError.INVALID_TOKEN, CatalogError.BUILT_IN_REFUSED)
         spotlight.say(genre?.name ?: tv.string(if (kind == MediaKind.MOVIE) R.string.catalog_movies else R.string.catalog_series),
             tv.string(error?.message() ?: R.string.catalog_empty))
         recover.visibility = View.VISIBLE
