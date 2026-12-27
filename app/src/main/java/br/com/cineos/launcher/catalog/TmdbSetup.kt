@@ -26,6 +26,16 @@ internal class TmdbSetup(private val activity: Activity, private val scope: Coro
 
     fun configure(done: () -> Unit) {
         if (working) return
+        glassDialog(activity, tv.px(520)).setTitle(R.string.pairing_choose).setMessage(R.string.pairing_options)
+            .setPositiveButton(R.string.pairing_phone) { _, _ -> TmdbPairingDialog(activity, repository).show(done) }
+            .setNeutralButton(R.string.pairing_manual) { _, _ -> manual(done) }
+            .setNegativeButton(android.R.string.cancel, null).show()
+            // Both ways only open the next step, so the easier one is ready under OK.
+            .getButton(DialogInterface.BUTTON_POSITIVE).requestFocus()
+    }
+
+    private fun manual(done: () -> Unit) {
+        if (working) return
         val input = EditText(activity).apply {
             setHint(R.string.tmdb_token_hint)
             isSingleLine = true

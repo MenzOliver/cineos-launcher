@@ -26,7 +26,7 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
-/** What it takes to turn the catalog on: the code for the phone, the way to the token, and the place to enter it. */
+/** What it takes to turn the catalog on: the way to the token, and the phone or the remote to enter it. */
 class TmdbGuideActivity : CinemaActivity() {
     private class Hint(val symbol: Int, val title: Int, val text: Int)
 
@@ -73,7 +73,7 @@ class TmdbGuideActivity : CinemaActivity() {
         val actions = tv.row()
         fun action(label: Int, act: () -> Unit): Button = tv.button(label, action = act).also { tv.append(actions, it) }
         val first = if (connected) action(R.string.tutorial_done, ::finish)
-            else action(R.string.guide_enter_token) { setup.configure { scope.launch { show(repository.configured()) } } }.also {
+            else action(R.string.pairing_choose) { setup.configure { scope.launch { show(repository.configured()) } } }.also {
                 tv.icon(it, R.drawable.ic_key_round)
                 action(R.string.tutorial_later, ::finish)
             }
@@ -81,8 +81,8 @@ class TmdbGuideActivity : CinemaActivity() {
 
         panel.removeAllViews()
         if (!connected) tv.add(panel, tv.row().apply {
-            addView(tv.image(ImageView.ScaleType.FIT_CENTER).apply { setImageResource(R.drawable.qr_tmdb) }, LinearLayout.LayoutParams(tv.px(112), tv.px(112)))
-            addView(phrase(R.string.guide_scan, R.string.guide_scan_text), LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = tv.px(Gap.CARD) })
+            addView(tv.image(ImageView.ScaleType.FIT_CENTER).apply { setImageResource(R.drawable.ic_smartphone) }, LinearLayout.LayoutParams(tv.px(72), tv.px(72)))
+            addView(phrase(R.string.pairing_title, R.string.pairing_tutorial_hint), LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = tv.px(Gap.CARD) })
         })
         for (hint in if (connected) MORE else STEPS) tv.add(panel, line(hint), if (panel.childCount == 0) 0 else Gap.CARD)
         words.accessibilityPaneTitle = getString(title)
@@ -121,7 +121,7 @@ class TmdbGuideActivity : CinemaActivity() {
         private val STEPS = listOf(
             Hint(R.drawable.ic_circle_user, R.string.guide_account, R.string.guide_account_text),
             Hint(R.drawable.ic_key_round, R.string.guide_token, R.string.guide_token_text),
-            Hint(R.drawable.ic_smartphone, R.string.guide_paste, R.string.guide_paste_text),
+            Hint(R.drawable.ic_qr_code, R.string.guide_paste, R.string.guide_paste_text),
         )
         /** What the catalog can still do, once it is on. */
         private val MORE = listOf(

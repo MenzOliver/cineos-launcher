@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pairing_title">Conectar pelo celular</string>
+    <string name="pairing_choose">Conectar TMDB</string>
+    <string name="pairing_options">Use o celular na mesma rede doméstica confiável para evitar digitar o token pelo controle. A conexão HTTP local não é criptografada.</string>
+    <string name="pairing_phone">Usar QR Code</string>
+    <string name="pairing_manual">Digitar manualmente</string>
+    <string name="pairing_scan">Escaneie este QR Code com a câmera do celular e siga as instruções.</string>
+    <string name="pairing_warning">Rede doméstica confiável apenas. HTTP local sem criptografia. Nunca informe sua senha do TMDB.</string>
+    <string name="pairing_countdown">Expira em %1$d:%2$02d</string>
+    <string name="pairing_expired">Pareamento encerrado. Inicie outro QR Code se precisar.</string>
+    <string name="pairing_unavailable">Não foi possível abrir o pareamento local. Confira se a TV está conectada à rede doméstica por Wi-Fi ou cabo. Você pode digitar o token manualmente.</string>
+    <string name="pairing_tutorial_hint">Conecte pelo celular usando o QR Code ou digite o token com o controle.</string>
+</resources>

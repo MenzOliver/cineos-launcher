@@ -1,5 +1,6 @@
 package br.com.cineos.launcher.personal
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.Instrumentation
 import android.app.Application
@@ -10,13 +11,18 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.database.DatabaseErrorHandler
 import android.database.sqlite.SQLiteDatabase
+import android.graphics.Bitmap
 import android.graphics.Rect
+import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.inspector.WindowInspector
+import android.widget.ImageView
 import android.widget.TextView
 import br.com.cineos.launcher.Dates
 import br.com.cineos.launcher.Language
@@ -36,6 +42,7 @@ import br.com.cineos.launcher.catalog.RecommendationFeedback
 import br.com.cineos.launcher.catalog.RecommendationInput
 import br.com.cineos.launcher.catalog.RecommendationProfile
 import br.com.cineos.launcher.catalog.RecommendationTraits
+import br.com.cineos.launcher.catalog.TmdbGuideActivity
 import br.com.cineos.launcher.catalog.TmdbRepository
 import br.com.cineos.launcher.catalog.WatchProvider
 import br.com.cineos.launcher.catalog.WatchProviders
@@ -60,15 +67,26 @@ import br.com.cineos.launcher.ui.Sheet
 import br.com.cineos.launcher.ui.SheetPage
 import br.com.cineos.launcher.ui.Tour
 import br.com.cineos.launcher.ui.sheet
+import com.google.zxing.BinaryBitmap
+import com.google.zxing.RGBLuminanceSource
+import com.google.zxing.common.HybridBinarizer
+import com.google.zxing.qrcode.QRCodeReader
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.net.Socket
+import java.net.URI
+import java.net.URL
+import java.net.URLConnection
+import java.net.URLStreamHandler
+import java.security.cert.Certificate
 import java.time.LocalDate
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.FutureTask
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.ArrayBlockingQueue
+import javax.net.ssl.HttpsURLConnection
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
@@ -102,6 +120,10 @@ class MarathonCheck : Instrumentation() {
                 "tour-window" -> {
                     verifyTour()
                     "Tutorial sobre o Início, do começo ao fim, com as teclas do controle.\n"
+                }
+                "pairing-window" -> {
+                    verifyPairing()
+                    "Cadastro do TMDB por QR Code, do tutorial ao fim dele, sem celular nem token de verdade.\n"
                 }
                 "streaming-ux" -> {
                     verifyOfferSections()
@@ -652,62 +674,179 @@ class MarathonCheck : Instrumentation() {
         }
     }
 
-    /** Each key does what it always does on the page, and the card follows it to the end. */
-    private fun verifyTour() {
-        val activity = openLauncher(tour = true)
-        fun texts(view: View): Sequence<CharSequence> = when {
+    /** What is written on the windows of the app, and the keys that change it. */
+    private inner class Screen(private val activity: Activity) {
+        fun views(): Sequence<View> = windows().asSequence().flatMap(::shown)
+
+        private fun shown(view: View): Sequence<View> = when {
             view.visibility != View.VISIBLE -> emptySequence()
-            view is ViewGroup -> (0 until view.childCount).asSequence().flatMap { texts(view.getChildAt(it)) }
-            else -> listOfNotNull((view as? TextView)?.text).asSequence()
+            view is ViewGroup -> sequenceOf(view) + (0 until view.childCount).asSequence().flatMap { shown(view.getChildAt(it)) }
+            else -> sequenceOf(view)
         }
+
+        // A dialog has a window of its own, and only the newer versions of Android list them.
+        @SuppressLint("PrivateApi", "DiscouragedPrivateApi")
+        private fun windows(): List<View> = if (Build.VERSION.SDK_INT >= 29) WindowInspector.getGlobalWindowViews() else {
+            val all = Class.forName("android.view.WindowManagerGlobal")
+            val global = all.getMethod("getInstance").invoke(null)
+            val view = all.getMethod("getRootView", String::class.java)
+            (all.getMethod("getViewRootNames").invoke(global) as Array<*>).mapNotNull { view.invoke(global, it) as? View }
+        }
+
         fun says(id: Int): Boolean {
             var found = false
-            runOnMainSync { found = texts(activity.window.decorView).any { it.toString() == activity.getString(id) } }
+            runOnMainSync { found = views().any { (it as? TextView)?.text?.toString() == activity.getString(id) } }
             return found
         }
+
         fun expect(id: Int) {
             val limit = SystemClock.uptimeMillis() + 15_000
             while (!says(id)) {
-                check(SystemClock.uptimeMillis() < limit) { "O tutorial não chegou a: ${activity.getString(id)}" }
+                check(SystemClock.uptimeMillis() < limit) { "A tela não chegou a: ${activity.getString(id)}" }
                 Thread.sleep(200)
             }
             waitForIdleSync()
         }
+
         fun press(vararg keys: Int) = keys.forEach {
             sendKeyDownUpSync(it)
             Thread.sleep(400)
         }
+    }
+
+    /** Each key does what it always does on the page, and the card follows it to the end. */
+    private fun verifyTour() {
+        val activity = openLauncher(tour = true)
+        val screen = Screen(activity)
         try {
-            expect(R.string.tutorial_welcome_text)
-            press(KeyEvent.KEYCODE_DPAD_CENTER)
-            expect(R.string.tutorial_dock_ok)
+            screen.expect(R.string.tutorial_welcome_text)
+            screen.press(KeyEvent.KEYCODE_DPAD_CENTER)
+            screen.expect(R.string.tutorial_dock_ok)
             // The shelves arrive after the apps, and only then there is somewhere to go down to.
-            expect(R.string.tutorial_down)
-            press(KeyEvent.KEYCODE_BACK)
-            expect(R.string.tutorial_welcome_text)
-            press(KeyEvent.KEYCODE_DPAD_CENTER)
-            expect(R.string.tutorial_down)
+            screen.expect(R.string.tutorial_down)
+            screen.press(KeyEvent.KEYCODE_BACK)
+            screen.expect(R.string.tutorial_welcome_text)
+            screen.press(KeyEvent.KEYCODE_DPAD_CENTER)
+            screen.expect(R.string.tutorial_down)
             // Whoever goes up first is called back to the shelves.
-            press(KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_UP)
-            expect(R.string.tutorial_bar_clock)
-            press(KeyEvent.KEYCODE_BACK)
-            expect(R.string.tutorial_dock_ok)
-            press(KeyEvent.KEYCODE_DPAD_DOWN)
-            expect(R.string.tutorial_rows_ok)
-            press(KeyEvent.KEYCODE_DPAD_UP)
-            expect(R.string.tutorial_bar_clock)
-            press(KeyEvent.KEYCODE_BACK)
-            expect(R.string.guide_catalog_text)
-            press(KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_CENTER)
-            expect(R.string.tutorial_ready_watch)
+            screen.press(KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_UP)
+            screen.expect(R.string.tutorial_bar_clock)
+            screen.press(KeyEvent.KEYCODE_BACK)
+            screen.expect(R.string.tutorial_dock_ok)
+            screen.press(KeyEvent.KEYCODE_DPAD_DOWN)
+            screen.expect(R.string.tutorial_rows_ok)
+            screen.press(KeyEvent.KEYCODE_DPAD_UP)
+            screen.expect(R.string.tutorial_bar_clock)
+            screen.press(KeyEvent.KEYCODE_BACK)
+            screen.expect(R.string.guide_catalog_text)
+            screen.press(KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_CENTER)
+            screen.expect(R.string.tutorial_ready_watch)
             check(Tour.pending(activity))
-            press(KeyEvent.KEYCODE_DPAD_CENTER)
+            screen.press(KeyEvent.KEYCODE_DPAD_CENTER)
             Thread.sleep(1_000)
-            check(!says(R.string.tutorial_ready_watch) && !Tour.pending(activity)) { "O tutorial não terminou." }
+            check(!screen.says(R.string.tutorial_ready_watch) && !Tour.pending(activity)) { "O tutorial não terminou." }
             runOnMainSync { check(activity.currentFocus != null) { "O Início ficou sem foco." } }
         } finally {
             runOnMainSync { activity.finish() }
         }
+    }
+
+    /** The phone is a socket on the address of the TV, and TMDB is an answer kept here. Neither one sees a real token. */
+    private fun verifyPairing() {
+        val repository = TmdbRepository.get(targetContext)
+        check(!runBlocking { repository.configured() }) { "Só em um aparelho sem token, porque o teste apaga o que cadastra." }
+        val token = "ficticio".repeat(8)
+        URL.setURLStreamHandlerFactory { protocol ->
+            if (protocol != "https") null else object : URLStreamHandler() {
+                override fun openConnection(address: URL): URLConnection = Tmdb(address, token)
+            }
+        }
+        val activity = openLauncher(tour = true)
+        val screen = Screen(activity)
+        fun open(): URI {
+            screen.expect(R.string.guide_catalog_text)
+            screen.press(KeyEvent.KEYCODE_DPAD_CENTER)
+            screen.expect(R.string.pairing_options)
+            screen.press(KeyEvent.KEYCODE_DPAD_CENTER)
+            screen.expect(R.string.pairing_scan)
+            lateinit var code: Bitmap
+            runOnMainSync {
+                val image = screen.views().filterIsInstance<ImageView>().first { it.contentDescription == activity.getString(R.string.pairing_scan) }
+                code = (image.drawable as BitmapDrawable).bitmap
+            }
+            val pixels = IntArray(code.width * code.height)
+            code.getPixels(pixels, 0, code.width, 0, 0, code.width, code.height)
+            return URI(QRCodeReader().decode(BinaryBitmap(HybridBinarizer(RGBLuminanceSource(code.width, code.height, pixels)))).text)
+        }
+        fun phone(page: URI, form: String? = null): String = Socket(page.host, page.port).use { socket ->
+            socket.soTimeout = 40_000
+            val request = buildString {
+                append("${if (form == null) "GET" else "POST"} ${page.rawPath} HTTP/1.1\r\nHost: ${page.authority}\r\n")
+                if (form != null) append("Origin: http://${page.authority}\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: ${form.length}\r\n")
+                append("\r\n${form.orEmpty()}")
+            }
+            socket.getOutputStream().write(request.toByteArray())
+            socket.getInputStream().bufferedReader().readText()
+        }
+        fun over(page: URI) {
+            Thread.sleep(1_000)
+            check(!screen.says(R.string.pairing_scan) && runCatching { phone(page) }.isFailure) { "O código continuou valendo." }
+        }
+        try {
+            screen.expect(R.string.tutorial_welcome_text)
+            screen.press(KeyEvent.KEYCODE_DPAD_CENTER)
+            screen.expect(R.string.tutorial_down)
+            screen.press(KeyEvent.KEYCODE_DPAD_DOWN)
+            screen.expect(R.string.tutorial_rows_ok)
+            screen.press(KeyEvent.KEYCODE_DPAD_UP)
+            screen.expect(R.string.tutorial_bar_clock)
+            screen.press(KeyEvent.KEYCODE_BACK)
+
+            val cancelled = open()
+            check(phone(cancelled).startsWith("HTTP/1.1 200"))
+            screen.press(KeyEvent.KEYCODE_BACK)
+            over(cancelled)
+
+            val left = open()
+            runOnMainSync { activity.startActivity(TmdbGuideActivity.open(activity)) }
+            screen.expect(R.string.pairing_tutorial_hint)
+            over(left)
+            screen.press(KeyEvent.KEYCODE_BACK)
+            Thread.sleep(1_000)
+
+            val page = open()
+            check(setOf(cancelled.path, left.path, page.path).size == 3) { "O código se repetiu." }
+            check(phone(page, "token=${"errado".repeat(12)}").startsWith("HTTP/1.1 422"))
+            check(screen.says(R.string.pairing_scan) && !runBlocking { repository.configured() }) { "O token errado mudou alguma coisa." }
+            val answer = phone(page, "token=$token")
+            check(answer.startsWith("HTTP/1.1 200") && token !in answer) { "O token certo não foi aceito." }
+            // Nobody touches the remote from here to the last step.
+            screen.expect(R.string.tutorial_ready_watch)
+            over(page)
+            check(runBlocking { repository.configured() })
+            check(targetContext.dataDir.walk().filter { it.isFile && it.canRead() }.none { token in it.readText(Charsets.ISO_8859_1) }) { "O token ficou legível no aparelho." }
+            runOnMainSync { check(activity.currentFocus != null) { "O último passo ficou sem foco." } }
+        } finally {
+            runBlocking { repository.updateToken(null) }
+            runOnMainSync { activity.finish() }
+        }
+    }
+
+    /** Takes one token, refuses the others and has no titles to give. */
+    private class Tmdb(address: URL, private val token: String) : HttpsURLConnection(address) {
+        private var credential: String? = null
+        private val known get() = url.host == "api.themoviedb.org" && url.path == "/3/configuration"
+        override fun setRequestProperty(key: String, value: String?) { if (key == "Authorization") credential = value }
+        override fun getResponseCode() = if (credential != "Bearer $token") 401 else if (known) 200 else 404
+        override fun getContentLength() = -1
+        override fun getHeaderField(name: String?): String? = null
+        override fun getInputStream() = """{"images":{}}""".byteInputStream()
+        override fun connect() = Unit
+        override fun disconnect() = Unit
+        override fun usingProxy() = false
+        override fun getCipherSuite() = ""
+        override fun getLocalCertificates(): Array<Certificate>? = null
+        override fun getServerCertificates(): Array<Certificate> = emptyArray()
     }
 
     private fun verifyFinish(db: PersonalStore) {

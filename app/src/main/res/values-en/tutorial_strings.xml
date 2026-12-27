@@ -46,15 +46,12 @@
 
     <string name="guide_catalog">Turn on the catalog</string>
     <string name="guide_catalog_text">Posters, synopses and suggestions come from TMDB. Each person uses their own token, which is free. Until then, the screens show sample titles.</string>
-    <string name="guide_scan">Point your phone camera here</string>
-    <string name="guide_scan_text">The code opens\nthemoviedb.org/settings/api</string>
     <string name="guide_account">Create your account</string>
     <string name="guide_account_text">Then request a key for personal use</string>
     <string name="guide_token">Copy the API Read Access Token</string>
     <string name="guide_token_text">The long code. The API Key does not work here</string>
     <string name="guide_paste">Paste it from your phone</string>
-    <string name="guide_paste_text">The Amazon Fire TV app types on the TV</string>
-    <string name="guide_enter_token">Enter the token</string>
+    <string name="guide_paste_text">Scan the local QR code and paste the token on your phone</string>
     <string name="guide_connected">The catalog is on</string>
     <string name="guide_connected_text">TMDB is already connected on this TV. If you want to go further, there are two more options in Settings, under Catalog.</string>
     <string name="guide_more_account">Your ratings, favorites and list on the website too</string>

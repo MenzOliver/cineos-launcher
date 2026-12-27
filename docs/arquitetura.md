@@ -36,6 +36,8 @@ Os gêneros ficam salvos na TV sempre com o nome em português, e `genreName` tr
 
 Sem token, `Examples` entrega 14 títulos inventados, com artes que vêm no aplicativo. Eles têm ID negativo e passam pelas mesmas portas do `TmdbRepository`, então as telas são as de verdade. Só aparecem onde não há nada real para mostrar, não abrem página e nunca são gravados.
 
+O token entra por `TmdbSetup`, com o controle ou pelo celular. Pelo celular, `TmdbPairingDialog` mostra o QR Code e mantém um `LocalPairingServer` no endereço da TV na rede da casa só enquanto a janela está aberta: por até cinco minutos, para um único token aceito. Fechar a janela, sair do CineOS ou trocar de rede encerra o servidor. Nos dois caminhos o `TmdbRepository` confere o token no TMDB antes de guardar, e o `Tour` avança quando ele chega.
+
 ## Biblioteca
 
 - Um título é identificado pelo tipo e pelo ID do TMDB. O registro guarda uma cópia do nome e do cartaz, para abrir sem rede.

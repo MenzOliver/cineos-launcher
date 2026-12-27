@@ -12,7 +12,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import br.com.cineos.launcher.Locality
 import br.com.cineos.launcher.R
-import br.com.cineos.launcher.catalog.TmdbGuideActivity
 import br.com.cineos.launcher.catalog.TmdbRepository
 import br.com.cineos.launcher.ui.CinematicHome.Place
 import kotlinx.coroutines.CoroutineScope
@@ -30,6 +29,7 @@ internal class Tour(
     root: FrameLayout,
     private val scope: CoroutineScope,
     from: String?,
+    private val connect: () -> Unit,
     private val done: () -> Unit,
 ) {
     private class Line(val symbol: Int, val text: Int)
@@ -100,7 +100,7 @@ internal class Tour(
     /** Asked for again from Configurações, before its end. */
     fun restart() = go(Step.WELCOME)
 
-    /** The token may have been entered on another page. */
+    /** The token may have come from the phone, from the remote or from another page. With it, the last step opens by itself. */
     fun refresh() {
         scope.launch {
             val now = TmdbRepository.get(activity).configured()
@@ -188,7 +188,7 @@ internal class Tour(
                 action(R.string.tutorial_skip, subtle = true, act = ::finish)
             }
             Step.CATALOG -> {
-                first = action(R.string.example_connect) { activity.startActivity(TmdbGuideActivity.open(activity)) }.also { tv.icon(it, R.drawable.ic_key_round) }
+                first = action(R.string.pairing_choose, act = connect).also { tv.icon(it, R.drawable.ic_key_round) }
                 action(R.string.tutorial_later) { go(Step.READY) }
             }
             Step.READY -> first = action(R.string.tutorial_done, act = ::finish)

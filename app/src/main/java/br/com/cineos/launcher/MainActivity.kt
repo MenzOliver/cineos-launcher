@@ -320,7 +320,7 @@ class MainActivity : CinemaActivity() {
     private fun startTour(from: String? = null) {
         val current = tour
         if (current != null) return current.restart()
-        tour = Tour(this, tv, home, root, scope, from) { tour = null }.also { it.appear(showingHome) }
+        tour = Tour(this, tv, home, root, scope, from, ::connectCatalog) { tour = null }.also { it.appear(showingHome) }
     }
 
     private fun showApps(focusTab: Boolean = false, side: Int = 0) {
@@ -347,6 +347,12 @@ class MainActivity : CinemaActivity() {
             home.slideIn(side)
         } else home.restoreWhenReady(homeFocus)
         refreshHome()
+    }
+
+    /** However the token arrives, the Início and the tutorial go on from it at once. */
+    private fun connectCatalog() = setup.configure {
+        refreshHome()
+        tour?.refresh()
     }
 
     private fun refreshHome() {
@@ -618,7 +624,7 @@ class MainActivity : CinemaActivity() {
             section("tmdb", R.string.settings_catalog, R.drawable.ic_clapperboard, getString(R.string.settings_catalog_summary), R.string.settings_catalog_text) {
                 listOfNotNull(
                     line(R.string.tmdb_account, R.drawable.ic_circle_user, getString(R.string.settings_account_detail)) { startActivity(Intent(this, TmdbAccountActivity::class.java)) },
-                    line(R.string.tmdb_configure, R.drawable.ic_key_round, getString(R.string.settings_token_detail)) { setup.configure { refreshHome() } },
+                    line(R.string.tmdb_configure, R.drawable.ic_key_round, getString(R.string.settings_token_detail), action = ::connectCatalog),
                     if (Examples.hidden(this)) line(R.string.example_show, R.drawable.ic_eye, getString(R.string.example_show_text)) {
                         Examples.hide(this, false)
                         showSettings()

@@ -11,6 +11,8 @@ val releaseKey = rootProject.file("keystore.properties").takeIf { it.isFile }?.l
     Properties().apply { file.reader().use(::load) }
 }
 
+val pairingTest = providers.gradleProperty("isolatedPairingTest").orNull == "true"
+
 android {
     namespace = "br.com.cineos.launcher"
     compileSdk = 35
@@ -35,9 +37,15 @@ android {
     }
 
     buildTypes {
+        // A developer can install the QR test alongside both personal and public CineOS.
+        if (pairingTest) configureEach {
+            applicationIdSuffix = ".pairingtest"
+            versionNameSuffix = "-qr-test"
+            resValue("string", "app_name", "CineOS QR Test")
+        }
         release {
             // Without the published key, the APK gets the debug key of this computer and does not update a published one.
-            signingConfig = signingConfigs.findByName("published") ?: signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("published")?.takeUnless { pairingTest } ?: signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
@@ -56,4 +64,6 @@ kotlin {
 
 dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    implementation("com.google.zxing:core:3.5.3")
+    testImplementation("junit:junit:4.13.2")
 }
