@@ -45,3 +45,4 @@ Sem esse arquivo, o APK sai com a chave de depuração do computador. Ele instal
 
 4. Instale por cima da versão anterior em uma TV e confira se a biblioteca continua lá.
 5. Renomeie o arquivo para `cineos-VERSAO.apk`, calcule o SHA-256 e crie um Release com a tag `vVERSAO`, o APK e o SHA-256 no texto.
+6. Gere um código no [encurtador do Downloader](https://go.aftvnews.com/) para a URL direta do APK da nova Release. Confira o destino e o SHA-256. Atualize o código, a versão e o link nos dois READMEs e nos guias de instalação em português e inglês. Cada código tem um destino fixo.
