@@ -47,6 +47,8 @@ Install [Home on Fire](https://github.com/toolicious/home-on-fire) and choose **
 
 Open CineOS. The tutorial shows the remote and helps you set up your [free TMDB token](docs/en/tmdb.md). Until then, CineOS opens your apps and shows sample titles in the place of the catalog.
 
+**Updates.** [Obtainium](docs/en/install.md#updates-with-obtainium) is the recommended update channel. While CineOS is in beta, turn on **Include prereleases** in the source options. Never uninstall CineOS to update it: uninstalling erases your library.
+
 Then see [how to use it with the remote](docs/en/usage.md).
 
 ## Does it work on my TV?

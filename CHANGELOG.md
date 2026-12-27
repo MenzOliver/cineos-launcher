@@ -12,6 +12,7 @@
 - **Ver o tutorial**, em Configurações, volta ao Início e recomeça de lá.
 - O token do TMDB pode vir do celular. A TV mostra um QR Code, o celular abre uma página da própria TV e, quando o token é aceito, o tutorial avança sozinho. O código vale por cinco minutos e uma única vez. Digitar com o controle continua possível.
 - Os guias explicam como receber as próximas versões pelo Obtainium.
+- A beta.4 foi testada em um Fire TV de verdade, incluindo escanear o QR Code com o celular e passar pelo fluxo de cadastro; falta conferir o envio final com um token real do TMDB.
 
 ## 1.3.0-beta.3
 
@@ -42,6 +43,7 @@ Primeira versão pública. Só foi testada no Fire TV Stick de 3ª geração, co
 - **See the tutorial**, in Settings, goes back to Home and starts again from there.
 - The TMDB token can come from your phone. The TV shows a QR code, the phone opens a page on the TV itself and, once the token is accepted, the tutorial moves on by itself. The code lasts five minutes and works once. Typing with the remote is still there.
 - The guides explain how to get the next versions through Obtainium.
+- Beta.4 was tested on a physical Fire TV, including scanning the QR code with a phone and going through the pairing flow; the final submission with a real TMDB token still has to be checked.
 
 ## 1.3.0-beta.3
 

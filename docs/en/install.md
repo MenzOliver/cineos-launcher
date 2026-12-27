@@ -15,7 +15,7 @@
 
 The code points to this version. If you already have beta.3, install beta.4 over it and your library stays. Check [official Releases](https://github.com/MenzOliver/cineos-launcher/releases) for newer versions.
 
-[1.3.0-beta.4](https://github.com/MenzOliver/cineos-launcher/releases/tag/v1.3.0-beta.4) passed its emulator tests but has not been tested on a physical Fire TV yet. If you prefer [1.3.0-beta.3](https://github.com/MenzOliver/cineos-launcher/releases/tag/v1.3.0-beta.3), tested on a 3rd-generation Fire TV Stick, its code is `4526770`.
+[1.3.0-beta.4](https://github.com/MenzOliver/cineos-launcher/releases/tag/v1.3.0-beta.4) was tested on a physical Fire TV, including scanning the QR code with a phone and going through the pairing flow; the one step not yet checked is the final submission with a real TMDB token. The previous [1.3.0-beta.3](https://github.com/MenzOliver/cineos-launcher/releases/tag/v1.3.0-beta.3), tested on a 3rd-generation Fire TV Stick, is still available with code `4526770`.
 
 ## With a computer
 

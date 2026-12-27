@@ -47,6 +47,8 @@ Instale o [Home on Fire](https://github.com/toolicious/home-on-fire) e escolha *
 
 Abra o CineOS. O tutorial mostra o controle e ajuda a cadastrar o seu [token gratuito do TMDB](docs/tmdb.md). Até lá, o CineOS abre os seus apps e mostra títulos de exemplo no lugar do catálogo.
 
+**Atualizações.** O [Obtainium](docs/instalar.md#atualizações-com-obtainium) é o canal de atualização recomendado. Enquanto o CineOS estiver em beta, ative **Include prereleases** nas opções da fonte. Nunca desinstale o CineOS para atualizar: desinstalar apaga a sua biblioteca.
+
 Depois, veja [como usar com o controle](docs/usar.md).
 
 ## Funciona na minha TV?

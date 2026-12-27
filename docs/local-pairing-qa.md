@@ -20,10 +20,10 @@ Use an isolated candidate, not the daily installation. Build with gradlew :app:a
 
 ## Public release gate
 
-1.3.0-beta.4 was approved as a pre-release with the physical checks above still pending. They have to pass before a version is called stable. No silent updates are promised; no shared token, proxy, remote relay or new backend is introduced. HTTP pairing is not encrypted, even on the LAN.
+1.3.0-beta.4 was tested on a physical Fire TV with a phone, including scanning the QR code and going through the pairing flow, but not yet with a real TMDB token. The remaining checks above — real-token submission and catalog, cold-start registration by a nontechnical person, and the Obtainium physical update — have to pass before a version is called stable. No silent updates are promised; no shared token, proxy, remote relay or new backend is introduced. HTTP pairing is not encrypted, even on the LAN.
 
-## Verification before the pairing joined the tutorial, 2026-12-27
+## Verification status, 2026-12-27
 
 - Debug APK build: PASS. Isolated debug APK build: PASS.
 - JVM suite: 6 tests, 0 failures, 0 errors, including concurrent submissions and QR encoding/decoding.
-- Physical Fire TV and phone, real TMDB catalog, cold-start mobile registration, and Obtainium physical update remain untested.
+- Physical Fire TV and phone: the pairing flow was checked on a real device, including scanning the QR code, without a real TMDB token. The real TMDB catalog, cold-start mobile registration, and Obtainium physical update remain untested.
