@@ -2,6 +2,35 @@
 
 **English** · [Português](../instalar.md)
 
+**Requirements:** [Fire OS 7 or later](../../README.md#does-it-work-on-my-tv), not Vega OS. Download the signed APK from [official Releases](https://github.com/MenzOliver/cineos-launcher/releases).
+
+## On your TV with Downloader
+
+**Downloader code for CineOS 1.3.0-beta.3** · **`4526770`**
+
+1. Install **Downloader** from the Amazon Appstore.
+2. Go to **Settings → My Fire TV → Developer options → Install unknown apps** and enable only Downloader. If Developer options are hidden, open **About** and press **OK** seven times on the device name.
+3. Enter **`4526770`** in Downloader's URL field and select **Go**. Wait for the redirect to the [official APK on GitHub](https://github.com/MenzOliver/cineos-launcher/releases/download/v1.3.0-beta.3/cineos-1.3.0-beta.3.apk).
+4. Select **Install** and open CineOS. Then turn off Downloader's permission to install unknown apps.
+
+The code points to this version. Check [official Releases](https://github.com/MenzOliver/cineos-launcher/releases) for updates.
+
+## With a computer
+
+1. On the TV, go to **Settings → My Fire TV → Developer options**. If missing, open **About** and press **OK** seven times on the device name. Enable **ADB debugging**.
+2. On the TV, open **Settings → My Fire TV → About → Network** and note the IP address. Connect the computer to the same network.
+3. Install [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools). Download the APK and compare its SHA-256 with the release notes (`Get-FileHash <APK>` on Windows or `shasum -a 256 <APK>` on macOS/Linux).
+4. In a terminal, replace the IP and APK filename with your own:
+
+   ```sh
+   adb connect YOUR_TV_IP:5555
+   adb install -r cineos-1.3.0-beta.3.apk
+   ```
+
+   Accept the debugging request on the TV; retry if necessary. Disable ADB debugging when finished if you no longer need it.
+
+[Amazon's ADB guide](https://developer.amazon.com/docs/fire-tv/connecting-adb-to-device.html)
+
 ## Let ChatGPT or Claude help you
 
 Copy the prompt that matches your setup into ChatGPT or Claude. No technical experience required.
@@ -19,40 +48,8 @@ First ask me which Fire TV model and Fire OS version I have, and which operating
 ```text
 Help me install CineOS using only my Fire TV, its remote and my phone. Official installation guide: https://github.com/MenzOliver/cineos-launcher/blob/main/docs/en/install.md
 
-First help me check my Fire TV model and Fire OS version. CineOS requires Fire OS 7 or later and does not work on Vega OS. If compatible, guide me one step at a time: install Downloader from the Amazon Appstore, enable installation from unknown apps only for Downloader, and give me the direct APK download URL from the official CineOS GitHub Releases page (including pre-releases). Help me type the address on my TV, install the APK, open CineOS and follow its tutorial. Do not suggest a computer, ADB, unofficial APK sites, disabling security protections or uninstalling an existing CineOS. If I cannot install Downloader or my device is incompatible, explain the limitation. Help me turn off Downloader's unknown-app permission afterward. Do not ask me to share passwords or tokens in the chat.
+First help me check my Fire TV model and Fire OS version. CineOS requires Fire OS 7 or later and does not work on Vega OS. If compatible, guide me one step at a time: install Downloader from the Amazon Appstore, enable installation from unknown apps only for Downloader, and help me enter the Downloader code in this guide for the official CineOS APK on GitHub, install the APK, open CineOS and follow its tutorial. Do not suggest a computer, ADB, unofficial APK sites, disabling security protections or uninstalling an existing CineOS. If I cannot install Downloader or my device is incompatible, explain the limitation. Help me turn off Downloader's unknown-app permission afterward. Do not ask me to share passwords or tokens in the chat.
 ```
-
-## Prefer to install manually?
-
-**Requirements:** [Fire OS 7 or later](../../README.md#does-it-work-on-my-tv), not Vega OS. Download the signed APK from [official Releases](https://github.com/MenzOliver/cineos-launcher/releases).
-
-### With a computer
-
-1. On the TV, go to **Settings → My Fire TV → Developer options**. If missing, open **About** and press **OK** seven times on the device name. Enable **ADB debugging**.
-2. On the TV, open **Settings → My Fire TV → About → Network** and note the IP address. Connect the computer to the same network.
-3. Install [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools). Download the APK and compare its SHA-256 with the release notes (`Get-FileHash <APK>` on Windows or `shasum -a 256 <APK>` on macOS/Linux).
-4. In a terminal, replace the IP and APK filename with your own:
-
-   ```sh
-   adb connect YOUR_TV_IP:5555
-   adb install -r cineos-1.3.0-beta.3.apk
-   ```
-
-   Accept the debugging request on the TV; retry if necessary. Disable ADB debugging when finished if you no longer need it.
-
-[Amazon's ADB guide](https://developer.amazon.com/docs/fire-tv/connecting-adb-to-device.html)
-
-### Without a computer
-
-1. Install **Downloader** from the Amazon Appstore.
-2. In **Settings → My Fire TV → Developer options → Install unknown apps**, enable only Downloader. If Developer options are hidden, see step 1 above.
-3. In Downloader, open the [official release page](https://github.com/MenzOliver/cineos-launcher/releases), or type the direct URL for the first beta:
-
-   ```text
-   https://github.com/MenzOliver/cineos-launcher/releases/download/v1.3.0-beta.3/cineos-1.3.0-beta.3.apk
-   ```
-
-4. Install and open CineOS. Disable Downloader's unknown-app permission afterward.
 
 ## First use
 
