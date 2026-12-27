@@ -74,7 +74,7 @@ CineOS has no server, no ads and no usage tracking. The TV only talks to:
 
 The token and the keys are stored encrypted on the TV with the Android Keystore.
 
-Phone pairing in the QR candidate uses a temporary local HTTP server on the TV, with a one-time code, a five-minute limit and no cloud relay. Use only a trusted home network: the local HTTP transport is not encrypted.
+From 1.3.0-beta.4 on, the token can come from your phone, through a QR code. This uses a temporary local HTTP server on the TV, with a one-time code, a five-minute limit and no cloud relay. Use only a trusted home network: the local HTTP transport is not encrypted.
 
 ## Build
 

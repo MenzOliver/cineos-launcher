@@ -74,7 +74,7 @@ O CineOS não tem servidor, anúncio nem coleta de uso. A TV conversa só com:
 
 O token e as chaves ficam cifrados na TV com o Android Keystore.
 
-O pareamento pelo celular na versão candidata usa um servidor HTTP temporário na própria TV, com código único, validade de cinco minutos e sem repasse por servidor remoto. Use apenas uma rede doméstica confiável: a conexão HTTP local não é criptografada.
+A partir da 1.3.0-beta.4, o token pode ser cadastrado pelo celular, com um QR Code. Isso usa um servidor HTTP temporário na própria TV, com código único, validade de cinco minutos e sem repasse por servidor remoto. Use apenas uma rede doméstica confiável: a conexão HTTP local não é criptografada.
 
 ## Compilar
 

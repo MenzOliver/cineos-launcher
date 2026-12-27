@@ -24,7 +24,7 @@ O token dá acesso ao TMDB em seu nome. Não publique nem envie para outras pess
 
 ## 3. Parear a TV com o celular
 
-Na versão candidata com pareamento, escolha **Conectar TMDB → Usar QR Code** no tutorial inicial, ou abra o relógio no topo da tela e vá em **Configurações → Catálogo → Token do TMDB**. Os títulos de exemplo também abrem a configuração.
+A partir da 1.3.0-beta.4, escolha **Conectar TMDB → Usar QR Code** no fim do tutorial, ou abra o relógio no topo da tela e vá em **Configurações → Catálogo → Token do TMDB**. Na 1.3.0-beta.3, só há a digitação, explicada no fim desta seção. Os títulos de exemplo também abrem a configuração.
 
 1. Conecte o celular à mesma rede doméstica confiável da TV.
 2. Escaneie o QR Code do CineOS. Ele abre uma página temporária hospedada na própria TV, com o link para a página oficial de conta/API do TMDB.

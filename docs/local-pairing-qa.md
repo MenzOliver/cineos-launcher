@@ -1,6 +1,6 @@
 # Local TMDB pairing: verification plan
 
-Implementation candidate only. No public release or real TMDB credential is included in this branch.
+Phone pairing is part of CineOS since 1.3.0-beta.4, a pre-release. No real TMDB credential is used by the automated checks or stored in this repository. What was checked in each published version is in its [release notes](https://github.com/MenzOliver/cineos-launcher/releases).
 
 ## Automated checks
 
@@ -20,13 +20,10 @@ Use an isolated candidate, not the daily installation. Build with gradlew :app:a
 
 ## Public release gate
 
-The signed candidate and physical verification are pending until performed and approved. No silent updates are promised; no shared token, proxy, remote relay or new backend is introduced. HTTP pairing is not encrypted, even on the LAN.
+1.3.0-beta.4 was approved as a pre-release with the physical checks above still pending. They have to pass before a version is called stable. No silent updates are promised; no shared token, proxy, remote relay or new backend is introduced. HTTP pairing is not encrypted, even on the LAN.
 
-
-## Local verification, 2026-12-27
+## Verification before the pairing joined the tutorial, 2026-12-27
 
 - Debug APK build: PASS. Isolated debug APK build: PASS.
 - JVM suite: 6 tests, 0 failures, 0 errors, including concurrent submissions and QR encoding/decoding.
-- Isolated package: io.github.menzoliver.cineos.pairingtest, label CineOS QR Test (both languages).
-- Isolated APK: 8,308,242 bytes; SHA-256 AA611CD4DE7E898FA1FE73045CB4786ACC77EE2CB9C67BCFF250556D0B851EFF.
-- Physical Fire TV and phone, real TMDB catalog, cold-start mobile registration, and Obtainium physical update remain untested. No release or existing installation changed.
+- Physical Fire TV and phone, real TMDB catalog, cold-start mobile registration, and Obtainium physical update remain untested.

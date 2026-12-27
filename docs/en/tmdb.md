@@ -24,7 +24,7 @@ The token gives access to TMDB in your name. Do not publish it or send it to any
 
 ## 3. Pair the TV with your phone
 
-For the QR pairing candidate, choose **Connect TMDB → Use QR code** in the first-run tutorial, or open the clock at the top of the screen and go to **Settings → Catalog → TMDB token**. The sample-title screen also opens setup.
+From 1.3.0-beta.4 on, choose **Connect TMDB → Use QR code** at the end of the tutorial, or open the clock at the top of the screen and go to **Settings → Catalog → TMDB token**. In 1.3.0-beta.3 there is only typing, explained at the end of this section. The sample-title screen also opens setup.
 
 1. Connect your phone to the same trusted home network as the TV.
 2. Scan the QR code shown by CineOS. It opens a page hosted temporarily on the TV itself, with a link to TMDB's own account/API page.

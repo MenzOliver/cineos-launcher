@@ -61,11 +61,11 @@ Para ver de novo, abra o relógio no topo da tela e vá em **Configurações →
 
 ## Atualizações com Obtainium
 
-O [Obtainium](https://github.com/ImranR98/Obtainium) é o canal de atualização planejado do CineOS. O README oficial dele explica como instalar no Fire TV; o fluxo exato de notificações e atualização no Fire TV físico do CineOS ainda precisa ser validado.
+O [Obtainium](https://github.com/ImranR98/Obtainium) é o canal de atualização recomendado do CineOS. O README oficial dele explica como instalar no Fire TV. O aviso e a atualização pelo Obtainium ainda não foram testados com o CineOS em um Fire TV de verdade.
 
 1. Instale o Obtainium no Fire TV seguindo as instruções oficiais dele para Fire TV.
 2. No Obtainium, adicione a fonte `https://github.com/MenzOliver/cineos-launcher`.
-3. Deixe as pré-releases desativadas se quiser apenas versões estáveis. O CineOS está em beta; ative pré-releases **somente** se quiser testar betas.
+3. Por enquanto o CineOS só tem betas. Para recebê-las, ative **Incluir pré-lançamentos** (*Include prereleases*) nas opções da fonte. Sem isso, o Obtainium não encontra nenhuma versão até sair a primeira estável.
 4. Quando aparecer uma atualização, abra o Obtainium, baixe o APK assinado e confirme a instalação por cima. Nunca desinstale o CineOS. O mesmo pacote e certificado de assinatura preservam a biblioteca.
 
 A instalação manual continua disponível em Releases. [Decisões de publicação e pareamento local](release-and-local-pairing-decisions.md).

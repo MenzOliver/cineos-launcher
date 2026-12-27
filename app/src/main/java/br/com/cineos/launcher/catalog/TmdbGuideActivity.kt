@@ -81,7 +81,10 @@ class TmdbGuideActivity : CinemaActivity() {
 
         panel.removeAllViews()
         if (!connected) tv.add(panel, tv.row().apply {
-            addView(tv.image(ImageView.ScaleType.FIT_CENTER).apply { setImageResource(R.drawable.ic_smartphone) }, LinearLayout.LayoutParams(tv.px(72), tv.px(72)))
+            addView(tv.image(ImageView.ScaleType.FIT_CENTER).apply {
+                setImageResource(R.drawable.ic_smartphone)
+                imageTintList = ColorStateList.valueOf(tv.ink)
+            }, LinearLayout.LayoutParams(tv.px(72), tv.px(72)))
             addView(phrase(R.string.pairing_title, R.string.pairing_tutorial_hint), LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = tv.px(Gap.CARD) })
         })
         for (hint in if (connected) MORE else STEPS) tv.add(panel, line(hint), if (panel.childCount == 0) 0 else Gap.CARD)
