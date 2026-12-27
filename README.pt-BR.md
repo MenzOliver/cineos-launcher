@@ -41,9 +41,11 @@ Instale o [Home on Fire](https://github.com/toolicious/home-on-fire) e escolha *
 
 ## Instalar
 
-1. Baixe o APK em [Releases](../../releases).
-2. Siga o [guia de instalação](docs/instalar.md), por computador ou direto na TV.
-3. Abra o CineOS. O tutorial mostra o controle e ajuda a cadastrar o seu [token gratuito do TMDB](docs/tmdb.md). Até lá, o CineOS abre os seus apps e mostra títulos de exemplo no lugar do catálogo.
+**Direto na TV, sem computador.** Abra o **Downloader** e digite **`4526770`** para baixar o CineOS **1.3.0-beta.3**. Veja [como liberar a instalação no Fire TV](docs/instalar.md#direto-na-tv-com-o-downloader).
+
+**Pelo computador.** Baixe o APK em [Releases](../../releases) e siga o [guia de instalação por ADB](docs/instalar.md#com-computador).
+
+Abra o CineOS. O tutorial mostra o controle e ajuda a cadastrar o seu [token gratuito do TMDB](docs/tmdb.md). Até lá, o CineOS abre os seus apps e mostra títulos de exemplo no lugar do catálogo.
 
 Depois, veja [como usar com o controle](docs/usar.md).
 
