@@ -4,6 +4,12 @@
 
 A launcher for Fire TV that brings together your apps, a movie and series catalog, and a diary of what you watch. Everything you log stays on the TV itself.
 
+## Press Home to open CineOS
+
+On compatible Fire OS 7 and 8 devices, you can go straight from a streaming app back to your dock and watchlist with one press of **Home** on the remote.
+
+Install [Home on Fire](https://github.com/toolicious/home-on-fire) and choose **CineOS** as the destination. Home on Fire is a separate, optional app. You can also set it to open CineOS when the Fire TV starts up.
+
 ![CineOS Home, with a featured movie and the apps below](docs/imagens/en/inicio.jpg)
 
 > **Beta version.** CineOS has been tested on a single device, the 3rd generation Fire TV Stick.
@@ -25,6 +31,22 @@ A launcher for Fire TV that brings together your apps, a movie and series catalo
 
 *The screenshots use a demo catalog. Its titles, posters and apps are fictional.*
 
+## Limitations
+
+- **Home button.** Home on Fire redirects the button. On Fire OS 7, the switch can take up to five seconds. [Compatibility and setup](https://github.com/toolicious/home-on-fire#compatibility)
+- **Uninstalling erases the library.** Exporting uses the Android file picker, which Fire TV does not include. Installing a new version over the old one keeps everything.
+- **Opening right at the title.** Works on Netflix, Disney+ and Apple TV with a free [Streaming Availability](https://developers.movieofthenight.com) key. Prime Video and HBO Max only open the app.
+- **The account and the keys are yours.** Each person uses their own token. TMDB is free for personal, non-commercial use.
+- **Titles you have already saved** keep the language they were saved in.
+
+## Install
+
+1. Download the APK from [Releases](../../releases).
+2. Follow the [installation guide](docs/en/install.md), from a computer or on the TV itself.
+3. Open CineOS. The tutorial shows the remote and helps you set up your [free TMDB token](docs/en/tmdb.md). Until then, CineOS opens your apps and shows sample titles in the place of the catalog.
+
+Then see [how to use it with the remote](docs/en/usage.md).
+
 ## Does it work on my TV?
 
 CineOS needs **Fire OS 7 or later**. To check, open **Settings → My Fire TV → About** and look at the system version.
@@ -40,22 +62,6 @@ CineOS needs **Fire OS 7 or later**. To check, open **Settings → My Fire TV �
 The devices with Vega OS are the Fire TV Stick 4K Select (2025), the 2nd generation Stick HD (2026) and the 3rd generation Stick 4K (2026). [Up-to-date list by AFTVnews](https://www.aftvnews.com/these-are-the-fire-tvs-that-dont-support-sideloading-or-downloader-due-to-vega-os/) · [Fire OS versions](https://developer.amazon.com/docs/fire-tv/fire-os-overview.html)
 
 If you try another model, please open an issue and say how it went.
-
-## Install
-
-1. Download the APK from [Releases](../../releases).
-2. Follow the [installation guide](docs/en/install.md), from a computer or on the TV itself.
-3. Open CineOS. The tutorial shows the remote and helps you set up your [free TMDB token](docs/en/tmdb.md). Until then, CineOS opens your apps and shows sample titles in the place of the catalog.
-
-Then see [how to use it with the remote](docs/en/usage.md).
-
-## Limitations
-
-- **Home button.** Fire OS does not let you replace the home screen. For the Home button to open CineOS you need a separate app, such as [Home on Fire](https://github.com/toolicious/home-on-fire).
-- **Uninstalling erases the library.** Exporting uses the Android file picker, which Fire TV does not include. Installing a new version over the old one keeps everything.
-- **Opening right at the title.** Works on Netflix, Disney+ and Apple TV with a free [Streaming Availability](https://developers.movieofthenight.com) key. Prime Video and HBO Max only open the app.
-- **The account and the keys are yours.** Each person uses their own token. TMDB is free for personal, non-commercial use.
-- **Titles you have already saved** keep the language they were saved in.
 
 ## Privacy
 
