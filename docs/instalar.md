@@ -13,7 +13,13 @@
 3. No campo de endereço do Downloader, digite **`4526770`** e selecione **Go**. Aguarde o redirecionamento para o [APK oficial no GitHub](https://github.com/MenzOliver/cineos-launcher/releases/download/v1.3.0-beta.3/cineos-1.3.0-beta.3.apk).
 4. Selecione **Instalar** e abra o CineOS. Depois, retire a permissão de instalar apps desconhecidos do Downloader.
 
-O código aponta para essa versão. Consulte as [Releases oficiais](https://github.com/MenzOliver/cineos-launcher/releases) para verificar se há uma atualização.
+O código sempre instala a 1.3.0-beta.3. A versão mais recente é a [1.3.0-beta.4](https://github.com/MenzOliver/cineos-launcher/releases/tag/v1.3.0-beta.4). Para instalá-la direto na TV, digite no passo 3 o endereço completo, no lugar do código. O teclado do app **Amazon Fire TV**, no celular, ajuda:
+
+```text
+https://github.com/MenzOliver/cineos-launcher/releases/download/v1.3.0-beta.4/cineos-1.3.0-beta.4.apk
+```
+
+Quem já tem a beta.3 instala a beta.4 por cima, sem perder a biblioteca. Consulte as [Releases oficiais](https://github.com/MenzOliver/cineos-launcher/releases) para ver se há uma versão mais nova.
 
 ## Com computador
 
@@ -24,7 +30,7 @@ O código aponta para essa versão. Consulte as [Releases oficiais](https://gith
 
    ```sh
    adb connect IP_DA_SUA_TV:5555
-   adb install -r cineos-1.3.0-beta.3.apk
+   adb install -r cineos-1.3.0-beta.4.apk
    ```
 
    Aceite o pedido de depuração na TV e repita se necessário. Desligue a depuração ADB ao terminar, se não precisar mais dela.

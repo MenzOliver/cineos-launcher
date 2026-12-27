@@ -13,7 +13,13 @@
 3. Enter **`4526770`** in Downloader's URL field and select **Go**. Wait for the redirect to the [official APK on GitHub](https://github.com/MenzOliver/cineos-launcher/releases/download/v1.3.0-beta.3/cineos-1.3.0-beta.3.apk).
 4. Select **Install** and open CineOS. Then turn off Downloader's permission to install unknown apps.
 
-The code points to this version. Check [official Releases](https://github.com/MenzOliver/cineos-launcher/releases) for updates.
+The code always installs 1.3.0-beta.3. The latest version is [1.3.0-beta.4](https://github.com/MenzOliver/cineos-launcher/releases/tag/v1.3.0-beta.4). To install it directly on the TV, enter the full address in step 3 instead of the code. The keyboard in the **Amazon Fire TV** app, on your phone, helps:
+
+```text
+https://github.com/MenzOliver/cineos-launcher/releases/download/v1.3.0-beta.4/cineos-1.3.0-beta.4.apk
+```
+
+If you already have beta.3, install beta.4 over it and your library stays. Check [official Releases](https://github.com/MenzOliver/cineos-launcher/releases) for newer versions.
 
 ## With a computer
 
@@ -24,7 +30,7 @@ The code points to this version. Check [official Releases](https://github.com/Me
 
    ```sh
    adb connect YOUR_TV_IP:5555
-   adb install -r cineos-1.3.0-beta.3.apk
+   adb install -r cineos-1.3.0-beta.4.apk
    ```
 
    Accept the debugging request on the TV; retry if necessary. Disable ADB debugging when finished if you no longer need it.
