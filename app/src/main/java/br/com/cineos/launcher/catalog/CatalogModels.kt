@@ -40,7 +40,8 @@ internal data class TitleDetails(
     val ended: Boolean = false,
 )
 
-internal enum class CatalogError { NO_TOKEN, INVALID_TOKEN, BUILT_IN_REFUSED, RATE_LIMIT, CONNECTION, SERVICE, SECURE_STORAGE }
+/** [MISSING] is what TMDB does not have, and [SERVICE] is what it could not answer now. */
+internal enum class CatalogError { NO_TOKEN, INVALID_TOKEN, BUILT_IN_REFUSED, RATE_LIMIT, CONNECTION, MISSING, SERVICE, SECURE_STORAGE }
 internal data class CatalogResult<T>(val value: T?, val error: CatalogError? = null)
 
 internal fun JSONObject.text(key: String): String? = optString(key, "").trim().takeUnless { it.isEmpty() || it == "null" }

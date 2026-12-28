@@ -21,6 +21,7 @@ import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.view.inspector.WindowInspector
 import android.widget.EditText
 import android.widget.ImageView
@@ -44,6 +45,8 @@ import br.com.cineos.launcher.catalog.RecommendationFeedback
 import br.com.cineos.launcher.catalog.RecommendationInput
 import br.com.cineos.launcher.catalog.RecommendationProfile
 import br.com.cineos.launcher.catalog.RecommendationTraits
+import br.com.cineos.launcher.catalog.RecommendationsActivity
+import br.com.cineos.launcher.catalog.SearchActivity
 import br.com.cineos.launcher.catalog.TmdbGuideActivity
 import br.com.cineos.launcher.catalog.TmdbKey
 import br.com.cineos.launcher.catalog.TmdbRepository
@@ -68,6 +71,7 @@ import br.com.cineos.launcher.ui.HomeFeed
 import br.com.cineos.launcher.ui.SheetRow
 import br.com.cineos.launcher.ui.Sheet
 import br.com.cineos.launcher.ui.SheetPage
+import br.com.cineos.launcher.ui.Shelf
 import br.com.cineos.launcher.ui.Tour
 import br.com.cineos.launcher.ui.sheet
 import com.google.zxing.BinaryBitmap
@@ -85,6 +89,8 @@ import java.net.URLStreamHandler
 import java.security.cert.Certificate
 import java.time.LocalDate
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.FutureTask
 import java.util.concurrent.TimeUnit
@@ -92,8 +98,11 @@ import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.ConcurrentHashMap
 import javax.net.ssl.HttpsURLConnection
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Uses a private fixture directory and a unique preferences file. */
 class MarathonCheck : Instrumentation() {
@@ -458,6 +467,19 @@ class MarathonCheck : Instrumentation() {
             cache.write("old", byteArrayOf(1))
             age(181)
             check(CatalogCache(cacheDirectory, 8L, 6).read("another") == null && cacheDirectory.listFiles()?.size == 0)
+            // What the last version left is still good, and the new answers take much less room.
+            val answer = """{"title":"Filme","overview":"${"a mesma frase ".repeat(400)}"}""".toByteArray()
+            CatalogCache(cacheDirectory, 100_000L, 50_000).write("plain", answer)
+            val packed = CatalogCache(cacheDirectory, 100_000L, 50_000, packed = true)
+            packed.write("packed", answer)
+            check(packed.read("plain")?.bytes.contentEquals(answer) && packed.read("packed")?.bytes.contentEquals(answer))
+            check(cacheDirectory.listFiles().orEmpty().minOf { it.length() } < answer.size / 5) { "A resposta não foi compactada." }
+            cacheDirectory.listFiles()?.forEach { it.delete() }
+            // Many small ones, to see that the count kept in memory follows what is on the disk.
+            val small = CatalogCache(cacheDirectory, 100L, 10)
+            repeat(60) { small.write("${it % 40}", ByteArray(5 + it % 5)) }
+            check(cacheDirectory.listFiles().orEmpty().sumOf { it.length() } in 60..100) { "O cache passou do tamanho." }
+            cacheDirectory.listFiles()?.forEach { it.delete() }
 
             val early = MarathonItem(title(MediaKind.MOVIE, 1, "Filme antigo", "2000-01-02"))
             val movie = MarathonItem(title(MediaKind.MOVIE, 2, "Filme recente", "2011-01-02"))
@@ -884,14 +906,19 @@ class MarathonCheck : Instrumentation() {
         val own = "ficticio".repeat(8)
         val accepted = ConcurrentHashMap.newKeySet<String>().apply { add(builtIn); add(own) }
         val asked = ConcurrentHashMap.newKeySet<String>()
+        val memory = targetContext.getSharedPreferences("cineos-tmdb-requests", Context.MODE_PRIVATE)
+        val requests = AtomicInteger()
+        val busy = AtomicBoolean()
         URL.setURLStreamHandlerFactory { protocol ->
             if (protocol != "https") null else object : URLStreamHandler() {
-                override fun openConnection(address: URL): URLConnection = Tmdb(address, accepted, titles = true) { asked += it }
+                override fun openConnection(address: URL): URLConnection = Tmdb(address, accepted, titles = true, busy = busy) {
+                    asked += it
+                    requests.incrementAndGet()
+                }
             }
         }
-        var searches = 0
         // Each search is new, so the answer never comes from the cache.
-        fun search() = runBlocking { repository.page(null, "busca ${UUID.randomUUID()} ${searches++}", 1) }
+        fun search() = runBlocking { repository.page(null, "busca ${UUID.randomUUID()}", 1) }
         repository.builtIn = TmdbKey.builtIn(builtIn)
         val activity = openLauncher(tour = true)
         val screen = Screen(activity)
@@ -952,23 +979,86 @@ class MarathonCheck : Instrumentation() {
             check(runBlocking { repository.updateToken(own) } == null && search().error == null)
             accepted += builtIn
             check(runBlocking { repository.updateToken(null) } == null && search().error == null && repository.ready) { "O token do CineOS não voltou a valer." }
+
+            verifyPatience(activity, screen, requests)
+
+            // The same question twice is one request, and a page that lost its mind stops at the limit.
+            requests.set(0)
+            repeat(20) { check(runBlocking { repository.page(null, "sempre a mesma", 1) }.error == null) }
+            check(requests.get() == 1) { "A resposta guardada não foi usada: ${requests.get()} consultas." }
+            requests.set(0)
+            val began = SystemClock.elapsedRealtime()
+            runBlocking { withTimeoutOrNull(12_000) { List(1_000) { async { repository.page(null, "tempestade ${UUID.randomUUID()}", 1) } }.awaitAll() } }
+            val most = 121 + (SystemClock.elapsedRealtime() - began) / 1_000
+            check(requests.get() in 10..most) { "Foram ${requests.get()} consultas, com o limite em $most." }
+
+            // When TMDB asks for silence, it gets silence, however many pages ask.
+            busy.set(true)
+            check(search().error == CatalogError.RATE_LIMIT) { "O aviso do TMDB passou em branco." }
+            requests.set(0)
+            repeat(30) { check(search().error == CatalogError.RATE_LIMIT) }
+            check(requests.get() == 0) { "O CineOS insistiu depois do 429: ${requests.get()} consultas." }
+            check(runBlocking { repository.updateToken(own) } == CatalogError.RATE_LIMIT && requests.get() == 0)
+            check(memory.getLong("paused", 0) > System.currentTimeMillis()) { "A pausa se perde quando o CineOS fecha." }
         } finally {
             runBlocking { repository.updateToken(null) }
+            // The next suite starts without the pause and without the storm.
+            memory.edit().clear().commit()
             repository.builtIn = null
             runOnMainSync { activity.finish() }
         }
     }
 
+    /** A word is one request, however many letters it has, and the suggestions only ask for the rows that someone gets to. */
+    private fun verifyPatience(activity: Activity, screen: Screen, requests: AtomicInteger) {
+        fun <T : Any> wait(what: String, find: () -> T?): T {
+            val limit = SystemClock.uptimeMillis() + 15_000
+            while (true) {
+                var found: T? = null
+                runOnMainSync { found = find() }
+                found?.let { return it }
+                check(SystemClock.uptimeMillis() < limit) { what }
+                Thread.sleep(20)
+            }
+        }
+        runOnMainSync { activity.startActivity(SearchActivity.open(activity)) }
+        val field = wait("A busca não abriu.") { screen.views().filterIsInstance<EditText>().firstOrNull() }
+        Thread.sleep(2_500)
+        requests.set(0)
+        for (letters in 2..6) {
+            runOnMainSync { field.setText("matrix".take(letters)) }
+            Thread.sleep(200)
+        }
+        Thread.sleep(2_500)
+        check(requests.get() == 1) { "Uma palavra virou ${requests.get()} consultas." }
+        requests.set(0)
+        runOnMainSync {
+            field.setText("matrix 2")
+            field.onEditorAction(EditorInfo.IME_ACTION_SEARCH)
+        }
+        val sent = SystemClock.uptimeMillis()
+        wait("A tecla de busca não procurou.") { requests.get().takeIf { it == 1 } }
+        check(SystemClock.uptimeMillis() - sent < 800) { "A tecla de busca esperou a pausa da digitação." }
+
+        runOnMainSync { activity.startActivity(Intent(activity, RecommendationsActivity::class.java)) }
+        fun rows() = screen.views().count { it is Shelf && it.context is RecommendationsActivity && it.items.isNotEmpty() }
+        wait("As sugestões não chegaram.") { rows().takeIf { it >= 2 } }
+        Thread.sleep(2_000)
+        runOnMainSync { check(rows() == 2) { "As sugestões carregaram ${rows()} fileiras antes de alguém descer." } }
+        screen.press(KeyEvent.KEYCODE_DPAD_DOWN)
+        wait("A fileira seguinte não chegou.") { rows().takeIf { it >= 3 } }
+    }
+
     /** Takes some tokens and refuses the others. With [titles], it has one film and one series, and they answer everything. */
     private class Tmdb(address: URL, private val accepted: Set<String>, private val titles: Boolean = false,
-                       private val asked: (String) -> Unit = {}) : HttpsURLConnection(address) {
+                       private val busy: AtomicBoolean = AtomicBoolean(), private val asked: (String) -> Unit = {}) : HttpsURLConnection(address) {
         private var credential: String? = null
         private val known get() = url.host == "api.themoviedb.org" && (titles || url.path == "/3/configuration")
         override fun setRequestProperty(key: String, value: String?) { if (key == "Authorization") credential = value?.removePrefix("Bearer ") }
         override fun getResponseCode(): Int {
             val token = credential ?: return 404
             asked(token)
-            return if (token !in accepted) 401 else if (known) 200 else 404
+            return if (busy.get()) 429 else if (token !in accepted) 401 else if (known) 200 else 404
         }
         override fun getContentLength() = -1
         override fun getHeaderField(name: String?): String? = null

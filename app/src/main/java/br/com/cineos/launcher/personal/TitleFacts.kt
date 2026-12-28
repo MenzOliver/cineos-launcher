@@ -60,7 +60,10 @@ internal class TitleFactsStore private constructor(context: Context) {
             val missing = (wanted.filter { it !in have } + old).take(limit)
             for (batch in missing.chunked(STEP)) {
                 val found = coroutineScope {
-                    batch.map { key -> async { repository.details(key, localizedOnly = true).value?.let { key to TitleFacts(it, today) } } }.awaitAll()
+                    batch.map { key ->
+                        // An old answer, given for want of a new one, does not count as one of today.
+                        async { repository.details(key, localizedOnly = true).takeIf { it.error == null }?.value?.let { key to TitleFacts(it, today) } }
+                    }.awaitAll()
                 }.filterNotNull()
                 coroutineContext.ensureActive()
                 if (found.isEmpty()) break
@@ -84,8 +87,8 @@ internal class TitleFactsStore private constructor(context: Context) {
                 val kind = MediaKind.entries.firstOrNull { it.path == name.substringBefore('/') } ?: continue
                 val id = name.substringAfter('/').toIntOrNull() ?: continue
                 val item = root.getJSONObject(name)
-                // TMDB lets nobody keep its content for more than six months.
-                if (today - item.optLong("t") >= HALF_YEAR) continue
+                // TMDB lets nobody keep its content for more than six months, and the answer may already have had a month.
+                if (today - item.optLong("t") >= LIMIT) continue
                 fun list(key: String) = item.optJSONArray(key)?.let { all -> List(all.length()) { all.getString(it) } }.orEmpty()
                 found[MediaKey(kind, id)] = TitleFacts(item.optInt("m").takeIf { it > 0 }, item.optInt("e").takeIf { it > 0 }, list("g"), list("d"), list("a"),
                     list("d").zip(item.optJSONArray("i")?.let { all -> List(all.length()) { all.optInt(it) } }.orEmpty()).filter { it.second > 0 }.toMap(),
@@ -121,8 +124,8 @@ internal class TitleFactsStore private constructor(context: Context) {
     companion object {
         private const val STEP = 12
         private const val WEEK = 7
-        private const val RENEWAL = 120
-        private const val HALF_YEAR = 180
+        private const val RENEWAL = 90
+        private const val LIMIT = 120
         @Volatile private var instance: TitleFactsStore? = null
 
         fun get(context: Context): TitleFactsStore = instance ?: synchronized(this) {

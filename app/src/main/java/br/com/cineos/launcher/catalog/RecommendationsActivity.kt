@@ -47,6 +47,7 @@ class RecommendationsActivity : CinemaActivity() {
     private lateinit var controls: ControlRow
     private val shelves = linkedMapOf<RecommendationMode, Shelf>()
     private val waiting = ArrayDeque<RecommendationMode>()
+    private val shown = hashSetOf<MediaKey>()
     private var input: RecommendationInput? = null
     private var variation = 0
     private var work: Job? = null
@@ -84,6 +85,8 @@ class RecommendationsActivity : CinemaActivity() {
         }
         stage.onZone = { zone ->
             if (zone !is Shelf) introduce()
+            // The rows that nobody gets to are never asked for.
+            else if (shelves.values.indexOf(zone) >= RecommendationMode.entries.size - waiting.size - 2) fill(1)
         }
         for (mode in RecommendationMode.entries) {
             val shelf = Shelf(tv, scope, CardShape.WIDE, tv.string(mode.label))
@@ -152,18 +155,21 @@ class RecommendationsActivity : CinemaActivity() {
             if (!force && input?.revision == fresh.revision) return@launch
             input = fresh
             filling?.cancel()
+            filling = null
             waiting.clear()
             waiting += RecommendationMode.entries
-            fill()
+            shown.clear()
+            // The rows that were already there are worked out again.
+            fill(maxOf(FIRST_ROWS, shelves.values.indexOfLast { it.items.isNotEmpty() } + 1))
         }
     }
 
-    /** Suggestions are worked out one row at a time, ahead of the viewer. */
-    private fun fill() {
+    /** Suggestions are worked out one row at a time, just ahead of the viewer. */
+    private fun fill(count: Int) {
         if (filling?.isActive == true) return
         filling = scope.launch {
-            val shown = hashSetOf<MediaKey>()
-            while (waiting.isNotEmpty()) {
+            var added = 0
+            while (added < count && waiting.isNotEmpty()) {
                 val mode = waiting.removeFirst()
                 val source = input ?: return@launch
                 val items = withContext(Dispatchers.IO) { Recommendations(this@RecommendationsActivity, repository, profile).suggest(mode, source, variation, LocalDate.now()) }
@@ -172,8 +178,9 @@ class RecommendationsActivity : CinemaActivity() {
                 val shelf = shelves.getValue(mode)
                 if (items.isEmpty() && shelf.hasFocus()) stage.focus(controls)
                 shelf.submit(items.map { card(it, source) })
+                if (items.isNotEmpty()) added++
             }
-            if (shelves.values.all { it.items.isEmpty() }) spotlight.say(tv.string(R.string.for_you), tv.string(R.string.for_you_empty))
+            if (waiting.isEmpty() && shelves.values.all { it.items.isEmpty() }) spotlight.say(tv.string(R.string.for_you), tv.string(R.string.for_you_empty))
         }
     }
 
@@ -199,5 +206,9 @@ class RecommendationsActivity : CinemaActivity() {
             line(R.string.for_you_dismiss, R.drawable.ic_thumbs_down, false, apart = current?.interested == true).takeIf { current?.interested != false },
             line(R.string.for_you_clear_feedback, R.drawable.ic_eraser, null).takeIf { current != null },
         )
+    }
+
+    private companion object {
+        const val FIRST_ROWS = 2
     }
 }

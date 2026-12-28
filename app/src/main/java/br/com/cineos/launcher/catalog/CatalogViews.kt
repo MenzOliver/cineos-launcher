@@ -23,6 +23,6 @@ internal fun CatalogError.message(): Int = when (this) {
     CatalogError.BUILT_IN_REFUSED -> R.string.tmdb_built_in_refused
     CatalogError.RATE_LIMIT -> R.string.tmdb_rate_limit
     CatalogError.CONNECTION -> R.string.tmdb_offline
-    CatalogError.SERVICE -> R.string.tmdb_service_error
+    CatalogError.MISSING, CatalogError.SERVICE -> R.string.tmdb_service_error
     CatalogError.SECURE_STORAGE -> R.string.tmdb_storage_error
 }

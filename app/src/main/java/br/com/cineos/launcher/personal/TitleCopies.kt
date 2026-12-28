@@ -35,7 +35,11 @@ internal class TitleCopies(context: Context) {
                 val answer = repository.details(key, localizedOnly = true)
                 coroutineContext.ensureActive()
                 // What TMDB no longer has does not hold back the others. Without an answer, they all wait for another visit.
-                if (answer.error != null && answer.error != CatalogError.SERVICE) return@withContext
+                when (answer.error) {
+                    null, CatalogError.MISSING -> Unit
+                    CatalogError.SERVICE -> if (!stuck(key, day)) return@withContext
+                    else -> return@withContext
+                }
                 if (answer.error == null) answer.value?.title?.let {
                     store.renew(it)
                     refusals.renew(it)
@@ -49,10 +53,20 @@ internal class TitleCopies(context: Context) {
         }
     }
 
+    /** TMDB may fail for a single title. From the second day on, the others go ahead without it. */
+    private fun stuck(key: MediaKey, day: Long): Boolean {
+        if (memory.getString(STUCK, null) == key.name()) return memory.getLong(SINCE, day) < day
+        memory.edit().putString(STUCK, key.name()).putLong(SINCE, day).apply()
+        return false
+    }
+
     companion object {
         private const val DAY = "day"
         private const val LAST = "last"
-        private const val ROUND = 90
+        private const val STUCK = "stuck"
+        private const val SINCE = "since"
+        /** Even a title that misses its turn once has the next one before six months. */
+        private const val ROUND = 60
         private const val LEAST = 4
 
         private fun MediaKey.name() = "${kind.path}/$id"

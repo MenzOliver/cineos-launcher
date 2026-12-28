@@ -34,15 +34,29 @@ import java.io.IOException
 import java.net.URL
 import java.nio.ByteBuffer
 import java.util.concurrent.Executors
-import java.util.concurrent.atomic.AtomicLong
 import javax.net.ssl.HttpsURLConnection
 import kotlin.math.roundToInt
 import kotlin.coroutines.coroutineContext
 
 internal class TmdbRepository private constructor(private val context: Context) {
     private val tokenStore by lazy { TmdbTokenStore(context) }
-    private val metadata = CatalogCache(File(context.cacheDir, "tmdb_metadata"), 8L * MIB, MIB)
-    private val images = CatalogCache(File(context.cacheDir, "tmdb_images"), 48L * MIB, 2 * MIB)
+    // What the pages keep for themselves, such as the suggestions, starts from an answer that may already have two months.
+    private val metadata = CatalogCache(File(context.cacheDir, "tmdb_metadata"), 16L * MIB, MIB, maxAge = 2 * MONTH, packed = true)
+    private val images = CatalogCache(File(context.cacheDir, "tmdb_images"), 96L * MIB, 2 * MIB)
+    private val memory by lazy { context.getSharedPreferences("cineos-tmdb-requests", Context.MODE_PRIVATE) }
+    /** Never more than 180 requests in the same minute, and 60 a minute when it goes on. TMDB stops around 40 a second. */
+    private val limit by lazy {
+        RequestLimit(atOnce = 120, perMinute = 60).also { it.resume(now(), memory.getLong(SPENT, 0) - System.currentTimeMillis()) }
+    }
+    private val pause by lazy {
+        RequestPause().also {
+            val left = memory.getLong(PAUSED, 0) - System.currentTimeMillis()
+            if (left in 1..2 * RequestPause.LONGEST) it.begin(now(), CatalogError.RATE_LIMIT, left)
+        }
+    }
+    /** The pictures come from another server, and without any token. */
+    private val imageLimit = RequestLimit(atOnce = 300, perMinute = 300)
+    private val imagePause = RequestPause()
     private val requestLock = Mutex()
     private val accountLock = Mutex()
     private val configLock = Mutex()
@@ -53,7 +67,6 @@ internal class TmdbRepository private constructor(private val context: Context) 
             work.run()
         }, "cineos-art")
     }.asCoroutineDispatcher()
-    private val imageCooldown = AtomicLong()
     private val bitmaps = BitmapCache(8 * MIB)
     // One 1280 x 720 still takes 3.5 MiB. Two let the viewer go back and forth without a new decode.
     private val scenes = object : LruCache<String, SceneArt>(8 * MIB) {
@@ -64,7 +77,7 @@ internal class TmdbRepository private constructor(private val context: Context) 
     private val ink = context.getColor(R.color.cinema_on_surface)
     private val network = Semaphore(3)
     /** Only the official APK brings one. A test may put another in its place. */
-    @Volatile var builtIn: TmdbKey? = TmdbKey.builtIn(BuildConfig.TMDB_READ_TOKEN)
+    @Volatile var builtIn: TmdbKey? = TmdbKey.builtIn(TmdbKey.join(BuildConfig.CATALOG_PARTS, BuildConfig.CATALOG_MASKS))
     /** Since the last answer to [builtIn]. The CineOS then goes back to asking for the token of the viewer. */
     @Volatile private var refused = false
     /** The catalog works by itself, without anyone entering a token. */
@@ -73,26 +86,24 @@ internal class TmdbRepository private constructor(private val context: Context) 
     val request: Int get() = if (builtIn == null) R.string.guide_catalog_text else R.string.tmdb_built_in_refused
     private var ownToken: String? = null
     private var tokenLoaded = false
-    private var cooldown = 0L
-    private var deferredError = CatalogError.RATE_LIMIT
     @Volatile private var imageConfig: JSONObject? = null
 
     suspend fun updateToken(value: String?, commitGuard: ((() -> Boolean) -> Boolean)? = null): CatalogError? = withContext(Dispatchers.IO) {
         requestLock.withLock {
             if (value != null) {
                 if (!isTokenFormatValid(value)) return@withLock CatalogError.INVALID_TOKEN
-                if (deferredError == CatalogError.RATE_LIMIT && SystemClock.elapsedRealtime() < cooldown)
-                    return@withLock CatalogError.RATE_LIMIT
+                if (pause.reason(now()) == CatalogError.RATE_LIMIT) return@withLock CatalogError.RATE_LIMIT
+                pass()
                 try {
                     val url = apiUrl("configuration", mapOf("language" to Locality.language.tag))
                     val bytes = download(url, MIB, value)
                     if (parseJson(bytes) == null) return@withLock CatalogError.SERVICE
                     metadata.write(url, bytes)
                 } catch (error: RequestFailure) {
-                    deferRequests(error.reason, error.delay)
+                    if (error.pauses) stop(error.reason, error.asked)
                     return@withLock error.reason
                 } catch (_: IOException) {
-                    deferRequests(CatalogError.CONNECTION, RECOVERY_DELAY)
+                    stop(CatalogError.CONNECTION)
                     return@withLock CatalogError.CONNECTION
                 }
             }
@@ -101,7 +112,8 @@ internal class TmdbRepository private constructor(private val context: Context) 
                 if (!tokenStore.write(value)) false else {
                     ownToken = value
                     tokenLoaded = true
-                    cooldown = 0
+                    // Another token is no reason to break the silence that TMDB asked for.
+                    if (pause.reason(now()) != CatalogError.RATE_LIMIT) pause.clear(now())
                     imageConfig = null
                     // Whoever takes the token away later starts again from the examples.
                     if (value != null) Examples.hide(context, false)
@@ -137,7 +149,7 @@ internal class TmdbRepository private constructor(private val context: Context) 
                 if (kind == MediaKind.MOVIE) params["with_release_type"] = "2|3|4"
             }
         } else params["query"] = query
-        return json(path, params, 6 * HOUR).map { body ->
+        return json(path, params).map { body ->
             CatalogPage(body.optJSONArray("results").objects().mapNotNull { it.toTitle(kind) }.distinctBy { it.key },
                 body.optInt("total_pages", 1).coerceIn(1, 500))
         }
@@ -146,9 +158,9 @@ internal class TmdbRepository private constructor(private val context: Context) 
     suspend fun details(key: MediaKey, localizedOnly: Boolean = false): CatalogResult<TitleDetails> {
         if (key.isExample) return CatalogResult(Examples.details(context, key))
         val path = "${key.kind.path}/${key.id}"
-        val localized = json(path, detailParams(key.kind))
+        val localized = json(path, detailParams(key.kind), settled = ::settled)
         val primary = localized.value ?: return CatalogResult(null, localized.error)
-        val english = if (!localizedOnly && primary.text("overview") == null) inEnglish(path) else null
+        val english = if (!localizedOnly && primary.text("overview") == null) inEnglish(path, WEEK) else null
         val title = primary.toTitle(key.kind) ?: english?.toTitle(key.kind) ?: return CatalogResult(null, CatalogError.SERVICE)
         val collection = primary.optJSONObject("belongs_to_collection")?.let {
             val name = it.text("name") ?: return@let null
@@ -176,7 +188,7 @@ internal class TmdbRepository private constructor(private val context: Context) 
             ageRating = ageRating(key.kind, primary),
             directorIds = primary.optJSONObject("credits")?.optJSONArray("crew").objects().filter { it.text("job") == "Director" && it.optInt("id") > 0 }
                 .mapNotNull { item -> item.text("name")?.let { it to item.optInt("id") } }.toMap(),
-            ended = primary.text("status").let { it == "Ended" || it == "Canceled" },
+            ended = primary.text("status") in ENDINGS,
         ), localized.error)
     }
 
@@ -195,11 +207,11 @@ internal class TmdbRepository private constructor(private val context: Context) 
 
     suspend fun episodes(key: MediaKey, season: Int): CatalogResult<List<Episode>> {
         val path = "tv/${key.id}/season/$season"
-        val result = json(path)
+        val result = json(path, settled = ::settledSeason)
         val localized = result.value ?: return CatalogResult(null, result.error)
         val episodes = localized.optJSONArray("episodes").objects()
         val fallback = if (episodes.any { it.text("name") == null || it.text("overview") == null }) {
-            inEnglish(path)?.optJSONArray("episodes").objects().associateBy { it.optInt("episode_number") }
+            inEnglish(path, settled = ::settledSeason)?.optJSONArray("episodes").objects().associateBy { it.optInt("episode_number") }
         } else emptyMap()
         return CatalogResult(episodes.mapNotNull {
             val number = it.optInt("episode_number")
@@ -211,12 +223,12 @@ internal class TmdbRepository private constructor(private val context: Context) 
         }, result.error)
     }
 
-    suspend fun collection(id: Int): CatalogResult<List<CatalogTitle>> = json("collection/$id").map { body ->
+    suspend fun collection(id: Int): CatalogResult<List<CatalogTitle>> = json("collection/$id", maxAge = WEEK).map { body ->
         body.optJSONArray("parts").objects().mapNotNull { it.toTitle(MediaKind.MOVIE) }
     }
 
     suspend fun searchCollections(query: String): CatalogResult<List<CollectionRef>> =
-        json("search/collection", mapOf("query" to query, "page" to "1"), DAY).map { body ->
+        json("search/collection", mapOf("query" to query, "page" to "1"), WEEK).map { body ->
             body.optJSONArray("results").objects().mapNotNull { item ->
                 val id = item.optInt("id")
                 item.text("name")?.takeIf { id > 0 }?.let { CollectionRef(id, it, item.text("backdrop_path")) }
@@ -225,11 +237,11 @@ internal class TmdbRepository private constructor(private val context: Context) 
 
     suspend fun recommendationPool(filters: Map<String, String>): List<CatalogTitle> =
         json("discover/movie", filters + mapOf("region" to Locality.country, "include_adult" to "false",
-            "sort_by" to "popularity.desc"), DAY).value?.optJSONArray("results").objects()
+            "sort_by" to "popularity.desc"), WEEK).value?.optJSONArray("results").objects()
             .mapNotNull { it.toTitle(MediaKind.MOVIE) }
 
     suspend fun recommendations(key: MediaKey): CatalogResult<List<CatalogTitle>> =
-        json("${key.kind.path}/${key.id}/recommendations", mapOf("page" to "1"), 6 * HOUR).map { body ->
+        json("${key.kind.path}/${key.id}/recommendations", mapOf("page" to "1"), WEEK).map { body ->
             body.optJSONArray("results").objects().mapNotNull { it.toTitle(key.kind) }.distinctBy { it.key }
         }
 
@@ -243,9 +255,9 @@ internal class TmdbRepository private constructor(private val context: Context) 
 
     /** Someone of the cast or the crew, with everything they took part in. */
     suspend fun person(id: Int): CatalogResult<Person> {
-        val localized = json("person/$id", mapOf("append_to_response" to "combined_credits"), 7 * DAY)
+        val localized = json("person/$id", mapOf("append_to_response" to "combined_credits"), WEEK)
         val body = localized.value ?: return CatalogResult(null, localized.error)
-        val english = if (body.text("biography") == null) inEnglish("person/$id", 7 * DAY) else null
+        val english = if (body.text("biography") == null) inEnglish("person/$id", WEEK) else null
         val person = body.toPerson(id, english)
         return CatalogResult(person, if (person == null) CatalogError.SERVICE else localized.error)
     }
@@ -254,22 +266,22 @@ internal class TmdbRepository private constructor(private val context: Context) 
     suspend fun fitting(providers: Set<Int>, least: Int, most: Int): List<CatalogTitle> {
         suspend fun of(kind: MediaKind) = json("discover/${kind.path}", mapOf("include_adult" to "false", "sort_by" to "popularity.desc",
             "watch_region" to Locality.country, "with_watch_monetization_types" to "flatrate|free|ads", "with_watch_providers" to providers.sorted().joinToString("|"),
-            "with_runtime.gte" to least.toString(), "with_runtime.lte" to most.toString(), "vote_count.gte" to "50"), DAY)
+            "with_runtime.gte" to least.toString(), "with_runtime.lte" to most.toString(), "vote_count.gte" to "50"), WEEK)
             .value?.optJSONArray("results").objects().mapNotNull { it.toTitle(kind) }
         return if (most > 60) of(MediaKind.MOVIE) else of(MediaKind.SERIES)
     }
 
     suspend fun trending(): List<CatalogTitle> =
-        json("trending/all/week", maxAge = 6 * HOUR).value?.optJSONArray("results").objects()
+        json("trending/all/week").value?.optJSONArray("results").objects()
             .mapNotNull { it.toTitle() }.distinctBy { it.key }
 
     suspend fun trending(kind: MediaKind): List<CatalogTitle> =
-        json("trending/${kind.path}/week", maxAge = 6 * HOUR).value?.optJSONArray("results").objects()
+        json("trending/${kind.path}/week").value?.optJSONArray("results").objects()
             .mapNotNull { it.toTitle(kind) }.distinctBy { it.key }
 
     suspend fun acclaimed(kind: MediaKind, genre: Int, page: Int): CatalogResult<CatalogPage> =
         json("discover/${kind.path}", mapOf("page" to page.toString(), "include_adult" to "false", "sort_by" to "vote_average.desc",
-            "vote_count.gte" to "1500", "with_genres" to genre.toString()), DAY).map { body ->
+            "vote_count.gte" to "1500", "with_genres" to genre.toString()), WEEK).map { body ->
             CatalogPage(body.optJSONArray("results").objects().mapNotNull { it.toTitle(kind) }.distinctBy { it.key },
                 body.optInt("total_pages", 1).coerceIn(1, 500))
         }
@@ -287,7 +299,7 @@ internal class TmdbRepository private constructor(private val context: Context) 
     suspend fun titleLogo(key: MediaKey): Bitmap? {
         if (key.isExample) return artwork(Examples.lettering(key), ArtSize.TITLE)
         val own = Locality.locale.language
-        val images = json("${key.kind.path}/${key.id}/images", mapOf("include_image_language" to listOf(own, "en").distinct().joinToString(",")), 30 * DAY).value
+        val images = json("${key.kind.path}/${key.id}/images", mapOf("include_image_language" to listOf(own, "en").distinct().joinToString(",")), MONTH).value
         val path = images?.optJSONArray("logos").objects().filter { it.text("file_path")?.endsWith(".svg") == false }
             .sortedWith(compareBy({ it.text("iso_639_1") != own }, { -it.optDouble("vote_average", 0.0) }))
             .firstOrNull { it.optDouble("aspect_ratio", 0.0) > 1.0 }?.text("file_path")
@@ -316,7 +328,7 @@ internal class TmdbRepository private constructor(private val context: Context) 
     }
 
     suspend fun genres(kind: MediaKind): List<CatalogGenre> =
-        json("genre/${kind.path}/list", maxAge = 7 * DAY).value?.optJSONArray("genres").objects()
+        json("genre/${kind.path}/list", maxAge = MONTH).value?.optJSONArray("genres").objects()
             .mapNotNull { item -> item.text("name")?.let { CatalogGenre(item.optInt("id"), it) } }
             .filter { it.id > 0 }
 
@@ -334,7 +346,7 @@ internal class TmdbRepository private constructor(private val context: Context) 
     }
 
     suspend fun imdbId(key: MediaKey): String? =
-        json("${key.kind.path}/${key.id}/external_ids", maxAge = 7 * DAY).value?.text("imdb_id")
+        json("${key.kind.path}/${key.id}/external_ids", maxAge = MONTH).value?.text("imdb_id")
 
     suspend fun cachedBackdrop(key: MediaKey): String? = withContext(Dispatchers.IO) {
         metadata.read(apiUrl("${key.kind.path}/${key.id}", detailParams(key.kind) + ("language" to Locality.language.tag)))
@@ -361,7 +373,7 @@ internal class TmdbRepository private constructor(private val context: Context) 
     suspend fun shots(key: MediaKey, main: String): List<String> {
         if (key.isExample) return listOf(main)
         shots.get(key)?.takeIf { it.first() == main }?.let { return it }
-        val body = json("${key.kind.path}/${key.id}/images", mapOf("include_image_language" to "null"), 7 * DAY).value ?: return listOf(main)
+        val body = json("${key.kind.path}/${key.id}/images", mapOf("include_image_language" to "null"), MONTH).value ?: return listOf(main)
         val candidates = body.optJSONArray("backdrops").objects().filter {
             it.text("iso_639_1") == null && it.optInt("width") >= ArtSize.HERO.width && it.optDouble("aspect_ratio", 0.0) in 1.7..1.86
         }.sortedByDescending { it.optDouble("vote_average", 0.0) }.mapNotNull { it.text("file_path") }
@@ -411,15 +423,17 @@ internal class TmdbRepository private constructor(private val context: Context) 
         val key = "${size.name}$path"
         val local = images.read(key)?.bytes
         val bitmap = local?.let { decode(it, size, editable) } ?: run {
-            if (SystemClock.elapsedRealtime() < imageCooldown.get()) return null
+            if (imagePause.reason(now()) != null) return null
             val url = imageUrl(path, size)
+            imageLimit.pass(::now)
+            if (imagePause.reason(now()) != null) return null
             val bytes = try {
-                download(url, 2 * MIB)
+                download(url, 2 * MIB).also { imagePause.worked(now()) }
             } catch (error: RequestFailure) {
-                if (error.delay > 0) pauseImages(error.delay)
+                if (error.pauses) imagePause.begin(now(), error.reason, error.asked)
                 return null
             } catch (_: IOException) {
-                if (!optional) pauseImages(RECOVERY_DELAY)
+                if (!optional) imagePause.begin(now(), CatalogError.CONNECTION)
                 return null
             }
             coroutineContext.ensureActive()
@@ -431,7 +445,7 @@ internal class TmdbRepository private constructor(private val context: Context) 
 
     private suspend fun imageUrl(path: String, size: ArtSize): String {
         val config = configLock.withLock {
-            imageConfig ?: json("configuration", maxAge = 7 * DAY).value?.optJSONObject("images")
+            imageConfig ?: json("configuration", maxAge = MONTH).value?.optJSONObject("images")
                 ?.also { imageConfig = it } ?: JSONObject()
         }
         val base = config.text("secure_base_url")?.takeIf { it == CDN_BASE } ?: CDN_BASE
@@ -465,47 +479,79 @@ internal class TmdbRepository private constructor(private val context: Context) 
     }
 
     /** What the language of the CineOS leaves blank. Null when that language is already English. */
-    private suspend fun inEnglish(path: String, maxAge: Long = DAY): JSONObject? =
-        if (Locality.language == Language.ENGLISH) null else json(path, maxAge = maxAge, language = Language.ENGLISH.tag).value
+    private suspend fun inEnglish(path: String, maxAge: Long = DAY, settled: ((JSONObject) -> Boolean)? = null): JSONObject? =
+        if (Locality.language == Language.ENGLISH) null else json(path, maxAge = maxAge, language = Language.ENGLISH.tag, settled = settled).value
 
+    /** A film that has been out for a while and a series that is over hardly change any more. */
+    private fun settled(body: JSONObject): Boolean =
+        body.text("status") in ENDINGS || body.date("release_date")?.isBefore(java.time.LocalDate.now().minusDays(NEWS)) == true
+
+    /** The same for a season whose episodes have all been shown. */
+    private fun settledSeason(body: JSONObject): Boolean = body.optJSONArray("episodes").objects().let { episodes ->
+        val recent = java.time.LocalDate.now().minusDays(NEWS)
+        episodes.isNotEmpty() && episodes.all { it.date("air_date")?.isBefore(recent) == true }
+    }
+
+    /** What is already [settled] is good for a month, whatever its [maxAge]. */
     private suspend fun json(
         path: String,
         params: Map<String, String> = emptyMap(),
         maxAge: Long = DAY,
         language: String = Locality.language.tag,
+        settled: ((JSONObject) -> Boolean)? = null,
     ): CatalogResult<JSONObject> = withContext(Dispatchers.IO) {
         val url = apiUrl(path, params + ("language" to language))
-        freshJson(url, maxAge)?.let { return@withContext CatalogResult(it) }
+        freshJson(url, maxAge, settled)?.let { return@withContext CatalogResult(it) }
         network.withPermit {
             // Another request may have stored this answer while this one was waiting.
-            freshJson(url, maxAge)?.let { return@withPermit CatalogResult(it) }
+            freshJson(url, maxAge, settled)?.let { return@withPermit CatalogResult(it) }
             val stale = metadata.read(url)?.let { parseJson(it.bytes) }
-            val (credential, blocked) = requestLock.withLock {
-                loadKey() to deferredError.takeIf { SystemClock.elapsedRealtime() < cooldown }
-            }
-            if (credential == null) return@withPermit CatalogResult(stale, CatalogError.NO_TOKEN)
-            if (blocked != null) return@withPermit CatalogResult(stale, blocked)
+            pause.reason(now())?.let { return@withPermit CatalogResult(stale, it) }
+            if (requestLock.withLock { loadKey() } == null) return@withPermit CatalogResult(stale, CatalogError.NO_TOKEN)
+            pass()
+            // The wait may have been long enough for another request to be refused, or for the token to change.
+            pause.reason(now())?.let { return@withPermit CatalogResult(stale, it) }
+            val credential = requestLock.withLock { loadKey() } ?: return@withPermit CatalogResult(stale, CatalogError.NO_TOKEN)
             try {
                 val bytes = download(url, MIB, credential.token)
+                pause.worked(now())
                 val response = parseJson(bytes) ?: return@withPermit CatalogResult(stale, CatalogError.SERVICE)
                 metadata.write(url, bytes)
                 if (!credential.own) refused = false
                 CatalogResult(response)
             } catch (error: RequestFailure) {
                 val reason = if (error.reason == CatalogError.INVALID_TOKEN) credential.refusal else error.reason
-                // Nobody here can correct the token that came with the CineOS, so TMDB does not hear about it on every page.
-                val delay = if (reason == CatalogError.BUILT_IN_REFUSED) REFUSAL_DELAY.also { refused = true } else error.delay
-                requestLock.withLock { deferRequests(reason, delay) }
+                if (reason == CatalogError.BUILT_IN_REFUSED) refused = true
+                // A token that was refused will be refused on every page, so TMDB does not hear about it from each one, unless
+                // someone has put another one in its place in the meantime.
+                if (error.pauses || error.reason == CatalogError.INVALID_TOKEN && requestLock.withLock { loadKey() }?.token == credential.token)
+                    stop(reason, error.asked)
                 CatalogResult(stale, reason)
             } catch (_: IOException) {
-                requestLock.withLock { deferRequests(CatalogError.CONNECTION, RECOVERY_DELAY) }
+                stop(CatalogError.CONNECTION)
                 CatalogResult(stale, CatalogError.CONNECTION)
             }
         }
     }
 
-    private fun freshJson(url: String, maxAge: Long): JSONObject? =
-        metadata.read(url)?.takeIf { it.age < maxAge }?.let { parseJson(it.bytes) }
+    private fun freshJson(url: String, maxAge: Long, settled: ((JSONObject) -> Boolean)?): JSONObject? {
+        val entry = metadata.read(url)?.takeIf { it.age < maxAge || settled != null && it.age < MONTH } ?: return null
+        return parseJson(entry.bytes)?.takeIf { entry.age < maxAge || settled?.invoke(it) == true }
+    }
+
+    private fun now() = SystemClock.elapsedRealtime()
+
+    /** Waits for the turn of one request. Every request that carries a token goes through here. */
+    private suspend fun pass() {
+        limit.pass(::now)
+        memory.edit().putLong(SPENT, System.currentTimeMillis() + limit.debt(now())).apply()
+    }
+
+    private fun stop(reason: CatalogError, asked: Long = 0) {
+        pause.begin(now(), reason, asked)
+        // The CineOS may be closed in the meantime, and TMDB still wants the same silence.
+        if (reason == CatalogError.RATE_LIMIT) memory.edit().putLong(PAUSED, System.currentTimeMillis() + pause.left(now())).apply()
+    }
 
     /** Call with [requestLock] held. */
     private fun loadKey(): TmdbKey? {
@@ -516,19 +562,6 @@ internal class TmdbRepository private constructor(private val context: Context) 
         return TmdbKey.choose(ownToken, builtIn)
     }
 
-    private fun deferRequests(reason: CatalogError, delay: Long) {
-        val until = SystemClock.elapsedRealtime() + delay
-        if (delay > 0 && until >= cooldown) {
-            cooldown = until
-            deferredError = reason
-        }
-    }
-
-    private fun pauseImages(delay: Long) {
-        val until = SystemClock.elapsedRealtime() + delay
-        imageCooldown.updateAndGet { maxOf(it, until) }
-    }
-
     suspend fun accountRequest(
         path: String,
         params: Map<String, String> = emptyMap(),
@@ -537,16 +570,16 @@ internal class TmdbRepository private constructor(private val context: Context) 
     ): JSONObject = withContext(Dispatchers.IO) {
         // Account traffic keeps its order without holding back the catalog.
         accountLock.withLock {
-            val credential = requestLock.withLock {
-                val current = loadKey() ?: throw TmdbAccountError(missingAppToken = true)
-                if (SystemClock.elapsedRealtime() < cooldown) throw TmdbAccountError()
-                current.token
-            }
+            if (requestLock.withLock { loadKey() } == null) throw TmdbAccountError(missingAppToken = true)
+            if (pause.reason(now()) != null) throw TmdbAccountError()
+            pass()
+            if (pause.reason(now()) != null) throw TmdbAccountError()
+            val credential = (requestLock.withLock { loadKey() } ?: throw TmdbAccountError(missingAppToken = true)).token
             try {
                 val bytes = download(apiUrl(path, params), MIB, credential, method, body, privateRequest = true)
                 if (bytes.isEmpty()) JSONObject() else parseJson(bytes) ?: throw TmdbAccountError()
             } catch (error: RequestFailure) {
-                requestLock.withLock { deferRequests(error.reason, error.delay) }
+                if (error.pauses) stop(error.reason, error.asked)
                 throw TmdbAccountError(error.http)
             }
         }
@@ -590,13 +623,14 @@ internal class TmdbRepository private constructor(private val context: Context) 
             }
             when (val status = connection.responseCode) {
                 in 200..299 -> Unit
-                401, 403 -> throw RequestFailure(CatalogError.INVALID_TOKEN, http = status)
+                401, 403 -> throw RequestFailure(CatalogError.INVALID_TOKEN, status)
                 429 -> {
-                    val seconds = connection.getHeaderField("Retry-After")?.toLongOrNull()?.coerceIn(1, 120) ?: 30
-                    throw RequestFailure(CatalogError.RATE_LIMIT, seconds * 1_000, status)
+                    val asked = connection.getHeaderField("Retry-After")?.toLongOrNull()?.coerceIn(0, RequestPause.LONGEST / 1_000) ?: 0
+                    throw RequestFailure(CatalogError.RATE_LIMIT, status, pauses = true, asked = asked * 1_000)
                 }
-                in 500..599 -> throw RequestFailure(CatalogError.SERVICE, RECOVERY_DELAY, status)
-                else -> throw RequestFailure(CatalogError.SERVICE, http = status)
+                404 -> throw RequestFailure(CatalogError.MISSING, status)
+                in 500..599 -> throw RequestFailure(CatalogError.SERVICE, status, pauses = true)
+                else -> throw RequestFailure(CatalogError.SERVICE, status)
             }
             if (connection.contentLength > maxBytes) throw RequestFailure(CatalogError.SERVICE)
             return connection.inputStream.use { input ->
@@ -631,19 +665,24 @@ internal class TmdbRepository private constructor(private val context: Context) 
         EPISODE("still_sizes", 420, 236), FACE("profile_sizes", 185, 278),
     }
 
-    private class RequestFailure(val reason: CatalogError, val delay: Long = 0, val http: Int = 0) : IOException()
+    /** [pauses] when the next request would only make it worse. */
+    private class RequestFailure(val reason: CatalogError, val http: Int = 0, val pauses: Boolean = false, val asked: Long = 0) : IOException()
 
     companion object {
         private const val MIB = 1024 * 1024
         private const val HOUR = 60 * 60 * 1_000L
         private const val DAY = 24 * HOUR
-        private const val RECOVERY_DELAY = 8_000L
-        private const val REFUSAL_DELAY = 60_000L
+        private const val WEEK = 7 * DAY
+        private const val MONTH = 30 * DAY
+        private const val SPENT = "spent"
+        private const val PAUSED = "paused"
+        private const val NEWS = 90L
         private const val SHOTS = 3
         private const val SHOT_CANDIDATES = 10
         private const val SAME_PHOTO = .55f
         private const val CDN_BASE = "https://image.tmdb.org/t/p/"
         private val IMAGE_PATH = Regex("/[A-Za-z0-9_-]+\\.(jpg|jpeg|png|webp)")
+        private val ENDINGS = setOf("Ended", "Canceled")
         private val AGE_RATINGS = setOf("L", "10", "12", "14", "16", "18")
         private val TOKEN_FORMAT = Regex("[A-Za-z0-9._-]{1,4096}")
         @Volatile private var repository: TmdbRepository? = null

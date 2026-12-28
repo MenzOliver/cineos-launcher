@@ -32,6 +32,7 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import org.json.JSONException
 
@@ -162,10 +163,13 @@ class SearchActivity : CinemaActivity() {
     }
 
     private var enterWhenReady = false
+    /** Ends the pause of [schedule] at once, for whoever says that the text is ready. */
+    private var written = Job()
 
     private fun enterResults() {
         if (typing?.isActive == true) {
             enterWhenReady = true
+            written.complete()
             return
         }
         val first = stage.firstShelf()
@@ -179,8 +183,9 @@ class SearchActivity : CinemaActivity() {
         if (text == query) return
         typing?.cancel()
         enterWhenReady = false
+        val ready = Job().also { written = it }
         typing = scope.launch {
-            delay(TYPING_PAUSE)
+            withTimeoutOrNull(TYPING_PAUSE) { ready.join() }
             query = text
             if (text.isEmpty()) return@launch showTrending()
             if (text.length < 2) return@launch say(tv.string(R.string.search_typing))
@@ -281,6 +286,7 @@ class SearchActivity : CinemaActivity() {
                 field.setText(text)
                 field.setSelection(field.length())
                 field.requestFocus()
+                written.complete()
             }, Gap.LINE)
         }
         // The first word starts on the left edge of the page, like everything else.
@@ -291,7 +297,8 @@ class SearchActivity : CinemaActivity() {
     companion object {
         private const val COLUMNS = 7
         private const val TOP = 204
-        private const val TYPING_PAUSE = 420L
+        /** On the keyboard of the TV, the arrows take a while from one letter to the next. */
+        private const val TYPING_PAUSE = 900L
 
         internal fun open(context: Context): Intent = Intent(context, SearchActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)

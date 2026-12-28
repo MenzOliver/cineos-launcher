@@ -1,5 +1,6 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.util.Properties
+import kotlin.random.Random
 
 plugins {
     id("com.android.application") version "8.9.2"
@@ -13,11 +14,23 @@ val releaseKey = rootProject.file("keystore.properties").takeIf { it.isFile }?.l
 
 // The token of the catalog that comes with the published APK stays outside of Git too. Without the file, the APK has none.
 val catalogToken = rootProject.file("tmdb.properties").takeIf { it.isFile }?.let { file ->
-    Properties().apply { file.reader().use(::load) }.getProperty("tmdb.readToken")?.trim()
+    // Some editors begin the file with a mark that is not seen.
+    val text = file.readText().removePrefix("\uFEFF")
+    val token = Properties().apply { load(text.reader()) }.getProperty("tmdb.readToken")?.trim().orEmpty()
+    // A file with a mistake must not give an APK without catalog. The message never repeats what is in it.
+    require(token.matches(Regex("eyJ[A-Za-z0-9._-]+"))) {
+        "tmdb.properties needs the line tmdb.readToken= with the API Read Access Token, the long one that starts with eyJ."
+    }
+    token
 }.orEmpty()
-// The message never repeats what is in the file.
-require(catalogToken.isEmpty() || catalogToken.matches(Regex("eyJ[A-Za-z0-9._-]+"))) {
-    "tmdb.readToken, in tmdb.properties, has to be the API Read Access Token, the long one that starts with eyJ."
+
+/** The parts of the token and their masks, as TmdbKey.join puts them back together. The same token always gives the same APK. */
+fun apart(token: String): Pair<String, String> {
+    val random = Random(token.hashCode())
+    val parts = token.toByteArray().toList().chunked(29)
+    val masks = parts.map { part -> random.nextBytes(part.size).toList() }
+    fun java(rows: List<List<Byte>>) = rows.joinToString(", ", "{", "}") { it.joinToString(", ", "{", "}") }
+    return java(parts.zip(masks) { part, mask -> part.zip(mask) { a, b -> (a.toInt() xor b.toInt()).toByte() } }) to java(masks)
 }
 
 val pairingTest = providers.gradleProperty("isolatedPairingTest").orNull == "true"
@@ -56,13 +69,15 @@ android {
             versionNameSuffix = "-qr-test"
             resValue("string", "app_name", "CineOS QR Test")
         }
-        debug {
-            buildConfigField("String", "TMDB_READ_TOKEN", "\"\"")
+        configureEach {
+            val (parts, masks) = apart(catalogToken.takeIf { name == "release" && !pairingTest }.orEmpty())
+            buildConfigField("byte[][]", "CATALOG_PARTS", parts)
+            buildConfigField("byte[][]", "CATALOG_MASKS", masks)
         }
         release {
-            buildConfigField("String", "TMDB_READ_TOKEN", "\"${if (pairingTest) "" else catalogToken}\"")
             // Without the published key, the APK gets the debug key of this computer and does not update a published one.
             signingConfig = signingConfigs.findByName("published")?.takeUnless { pairingTest } ?: signingConfigs.getByName("debug")
+            // R8 also gives the classes and the methods other names.
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))

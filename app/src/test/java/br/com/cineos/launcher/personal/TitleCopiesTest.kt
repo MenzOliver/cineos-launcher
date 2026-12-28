@@ -23,14 +23,14 @@ class TitleCopiesTest {
     }
 
     @Test
-    fun everyTitleHasItsTurnWithinThreeMonthsOfUse() {
-        for (size in listOf(1, 3, 90, 361, 2_500)) assertTrue("$size", days(library(size)) <= 91)
+    fun everyTitleHasItsTurnWithinTwoMonthsOfUse() {
+        for (size in listOf(1, 3, 90, 361, 2_500)) assertTrue("$size", days(library(size)) <= 61)
     }
 
     @Test
     fun aFewEachDayAndNoneTwice() {
         assertEquals(4, TitleCopies.turn(library(200), null).size)
-        assertEquals(28, TitleCopies.turn(library(2_500), "movie/999").distinct().size)
+        assertEquals(42, TitleCopies.turn(library(2_500), "movie/999").distinct().size)
         assertEquals(2, TitleCopies.turn(library(2) + library(2), "tv/9").size)
     }
 

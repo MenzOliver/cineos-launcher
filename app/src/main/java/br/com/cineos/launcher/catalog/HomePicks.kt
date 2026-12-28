@@ -146,7 +146,9 @@ internal class HomePicks private constructor(context: Context, private val lane:
 
         fun base(item: Candidate) = (if (lane.recent) freshness(item.title, today) else 0.0) + (item.seed?.strength?.coerceAtMost(8.0) ?: 0.0) + (item.echoes - 1).coerceIn(0, 3) * 1.5 +
             ((item.title.score ?: 6.0) - 6.0) * 1.2 + if (item.onService) 2.5 else 0.0
-        val shortlist = candidates.values.sortedByDescending(::base).take((places * 5).coerceIn(ROOM, SHORTLIST))
+        // The details of each title are only worth a request when there is a taste to compare them with.
+        val depth = if (profile.confidence > 0) 5 else 2
+        val shortlist = candidates.values.sortedByDescending(::base).take((places * depth).coerceIn(ROOM, SHORTLIST))
         val details = facts.gather(shortlist.map { it.title.key })
         val ranked = shortlist.mapNotNull { item ->
             val info = details[item.title.key]
@@ -229,8 +231,8 @@ internal class HomePicks private constructor(context: Context, private val lane:
         item.key()?.let { it to item.optLong("day") }
     }.filter { day - it.second < 3 * WEEK }.toMap()
 
-    /** Without the network an old suggestion stays, but never for longer than TMDB allows. */
-    private fun read(): List<Pick> = objects(lane.prefix + PICKS).filter { LocalDate.now().toEpochDay() - it.optLong("day") < HALF_YEAR }.mapNotNull { item ->
+    /** Without the network an old suggestion stays, but never for longer than TMDB allows. The answer it came from may already have had two months. */
+    private fun read(): List<Pick> = objects(lane.prefix + PICKS).filter { LocalDate.now().toEpochDay() - it.optLong("day") < LIMIT }.mapNotNull { item ->
         val key = item.key() ?: return@mapNotNull null
         Pick(CatalogTitle(key, item.text("title") ?: return@mapNotNull null, item.optString("year"), item.text("poster"), item.text("backdrop")),
             PickCause.entries.firstOrNull { it.name == item.optString("cause") } ?: PickCause.TASTE, item.text("subject"),
@@ -257,7 +259,7 @@ internal class HomePicks private constructor(context: Context, private val lane:
 
     companion object {
         const val WEEK = 7
-        private const val HALF_YEAR = 180
+        private const val LIMIT = 120
         private const val FILE = "cineos-home-picks"
         private const val ROOM = 16
         private const val SHORTLIST = 40
