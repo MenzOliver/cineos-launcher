@@ -6,20 +6,16 @@
 
 ## On your TV with Downloader
 
-**Downloader code for CineOS 1.3.0-beta.4** · **`3233628`**
-
-**Direct link to 1.3.0-beta.5, the latest** · `https://github.com/MenzOliver/cineos-launcher/releases/download/v1.3.0-beta.5/cineos-1.3.0-beta.5.apk`
-
-Beta.5 opens the catalog without any setup and does not have a code of its own yet. To install it with Downloader, enter the link instead of the code. You can also install beta.4 with the code and then beta.5 over it, [with Obtainium](#updates-with-obtainium) or [from a computer](#with-a-computer).
+**Downloader code for CineOS 1.3.0-beta.5** · **`3950314`**
 
 1. Install **Downloader** from the Amazon Appstore.
 2. Go to **Settings → My Fire TV → Developer options → Install unknown apps** and enable only Downloader. If Developer options are hidden, open **About** and press **OK** seven times on the device name.
-3. Enter **`3233628`** in Downloader's URL field and select **Go**. Wait for the redirect to the [official APK on GitHub](https://github.com/MenzOliver/cineos-launcher/releases/download/v1.3.0-beta.4/cineos-1.3.0-beta.4.apk).
+3. Enter **`3950314`** in Downloader's URL field and select **Go**. Wait for the redirect to the [official APK on GitHub](https://github.com/MenzOliver/cineos-launcher/releases/download/v1.3.0-beta.5/cineos-1.3.0-beta.5.apk).
 4. Select **Install** and open CineOS. Then turn off Downloader's permission to install unknown apps.
 
-The code always leads to beta.4. If you already have beta.3 or beta.4, install the new version over it, without uninstalling, so that you keep your library. Check [official Releases](https://github.com/MenzOliver/cineos-launcher/releases) for newer versions.
+Each code always leads to the same version. If you already have beta.3 or beta.4, install the new version over it, without uninstalling, so that you keep your library. Check [official Releases](https://github.com/MenzOliver/cineos-launcher/releases) for newer versions.
 
-[1.3.0-beta.5](https://github.com/MenzOliver/cineos-launcher/releases/tag/v1.3.0-beta.5) passed the tests on emulators, but has not been tested on a real TV yet. [1.3.0-beta.4](https://github.com/MenzOliver/cineos-launcher/releases/tag/v1.3.0-beta.4) was tested on a physical Fire TV, including scanning the QR code with a phone and going through the pairing flow; the one step not yet checked is the final submission with a real TMDB token. The previous [1.3.0-beta.3](https://github.com/MenzOliver/cineos-launcher/releases/tag/v1.3.0-beta.3), tested on a 3rd-generation Fire TV Stick, is still available with code `4526770`.
+[1.3.0-beta.5](https://github.com/MenzOliver/cineos-launcher/releases/tag/v1.3.0-beta.5) passed the tests on emulators, but has not been tested on a real TV yet. [1.3.0-beta.4](https://github.com/MenzOliver/cineos-launcher/releases/tag/v1.3.0-beta.4) was tested on a physical Fire TV, including scanning the QR code with a phone and going through the pairing flow; the one step not yet checked is the final submission with a real TMDB token. It is still available with code `3233628`. [1.3.0-beta.3](https://github.com/MenzOliver/cineos-launcher/releases/tag/v1.3.0-beta.3), tested on a 3rd-generation Fire TV Stick, is still available with code `4526770`.
 
 ## With a computer
 
@@ -54,7 +50,7 @@ First ask me which Fire TV model and Fire OS version I have, and which operating
 ```text
 Help me install CineOS using only my Fire TV, its remote and my phone. Official installation guide: https://github.com/MenzOliver/cineos-launcher/blob/main/docs/en/install.md
 
-First help me check my Fire TV model and Fire OS version. CineOS requires Fire OS 7 or later and does not work on Vega OS. If compatible, guide me one step at a time: install Downloader from the Amazon Appstore, enable installation from unknown apps only for Downloader, and help me enter code 3233628 in it, which downloads the official CineOS 1.3.0-beta.4 APK from GitHub (check the guide in case there is a newer code), install the APK, open CineOS and follow its tutorial. Do not suggest a computer, ADB, unofficial APK sites, disabling security protections or uninstalling an existing CineOS. If I cannot install Downloader or my device is incompatible, explain the limitation. Help me turn off Downloader's unknown-app permission afterward. Do not ask me to share passwords or tokens in the chat.
+First help me check my Fire TV model and Fire OS version. CineOS requires Fire OS 7 or later and does not work on Vega OS. If compatible, guide me one step at a time: install Downloader from the Amazon Appstore, enable installation from unknown apps only for Downloader, and help me enter code 3950314 in it, which downloads the official CineOS 1.3.0-beta.5 APK from GitHub (check the guide in case there is a newer code), install the APK, open CineOS and follow its tutorial. Do not suggest a computer, ADB, unofficial APK sites, disabling security protections or uninstalling an existing CineOS. If I cannot install Downloader or my device is incompatible, explain the limitation. Help me turn off Downloader's unknown-app permission afterward. Do not ask me to share passwords or tokens in the chat.
 ```
 
 ## First use
