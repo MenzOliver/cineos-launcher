@@ -8,14 +8,18 @@
 
 **Código do Downloader para o CineOS 1.3.0-beta.4** · **`3233628`**
 
+**Link direto da 1.3.0-beta.5, a mais nova** · `https://github.com/MenzOliver/cineos-launcher/releases/download/v1.3.0-beta.5/cineos-1.3.0-beta.5.apk`
+
+A beta.5 abre o catálogo sem cadastro e ainda não tem um código próprio. Para instalá-la pelo Downloader, digite o link no lugar do código. Outro caminho é instalar a beta.4 pelo código e depois a beta.5 por cima, [pelo Obtainium](#atualizações-com-obtainium) ou [pelo computador](#com-computador).
+
 1. Instale o **Downloader** pela Amazon Appstore.
 2. Abra **Configurações → Minha Fire TV → Opções do desenvolvedor → Instalar apps desconhecidos** e libere apenas o Downloader. Se o menu estiver oculto, abra **Sobre** e aperte **OK** sete vezes no nome do aparelho.
 3. No campo de endereço do Downloader, digite **`3233628`** e selecione **Go**. Aguarde o redirecionamento para o [APK oficial no GitHub](https://github.com/MenzOliver/cineos-launcher/releases/download/v1.3.0-beta.4/cineos-1.3.0-beta.4.apk).
 4. Selecione **Instalar** e abra o CineOS. Depois, retire a permissão de instalar apps desconhecidos do Downloader.
 
-O código aponta para essa versão. Quem já tem a beta.3 instala a beta.4 por cima, sem perder a biblioteca. Consulte as [Releases oficiais](https://github.com/MenzOliver/cineos-launcher/releases) para ver se há uma versão mais nova.
+O código leva sempre à beta.4. Quem já tem a beta.3 ou a beta.4 instala a versão nova por cima, sem desinstalar, para não perder a biblioteca. Consulte as [Releases oficiais](https://github.com/MenzOliver/cineos-launcher/releases) para ver se há uma versão mais nova.
 
-A [1.3.0-beta.4](https://github.com/MenzOliver/cineos-launcher/releases/tag/v1.3.0-beta.4) foi testada em um Fire TV de verdade, incluindo escanear o QR Code com o celular e passar pelo fluxo de cadastro; o único passo ainda não conferido é o envio final com um token real do TMDB. A [1.3.0-beta.3](https://github.com/MenzOliver/cineos-launcher/releases/tag/v1.3.0-beta.3), testada em um Fire TV Stick de 3ª geração, continua disponível pelo código `4526770`.
+A [1.3.0-beta.5](https://github.com/MenzOliver/cineos-launcher/releases/tag/v1.3.0-beta.5) passou nos testes em emuladores, mas ainda não foi testada em uma TV de verdade. A [1.3.0-beta.4](https://github.com/MenzOliver/cineos-launcher/releases/tag/v1.3.0-beta.4) foi testada em um Fire TV de verdade, incluindo escanear o QR Code com o celular e passar pelo fluxo de cadastro; o único passo ainda não conferido é o envio final com um token real do TMDB. A [1.3.0-beta.3](https://github.com/MenzOliver/cineos-launcher/releases/tag/v1.3.0-beta.3), testada em um Fire TV Stick de 3ª geração, continua disponível pelo código `4526770`.
 
 ## Com computador
 
@@ -26,7 +30,7 @@ A [1.3.0-beta.4](https://github.com/MenzOliver/cineos-launcher/releases/tag/v1.3
 
    ```sh
    adb connect IP_DA_SUA_TV:5555
-   adb install -r cineos-1.3.0-beta.4.apk
+   adb install -r cineos-1.3.0-beta.5.apk
    ```
 
    Aceite o pedido de depuração na TV e repita se necessário. Desligue a depuração ADB ao terminar, se não precisar mais dela.

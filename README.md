@@ -41,7 +41,7 @@ Install [Home on Fire](https://github.com/toolicious/home-on-fire) and choose **
 
 ## Install
 
-**On your TV, no computer needed.** Open **Downloader** and enter **`3233628`** to download CineOS **1.3.0-beta.4**. See [how to allow installation on Fire TV](docs/en/install.md#on-your-tv-with-downloader).
+**On your TV, no computer needed.** Open **Downloader** and enter **`3233628`** to download CineOS **1.3.0-beta.4**. The latest version, [**1.3.0-beta.5**](https://github.com/MenzOliver/cineos-launcher/releases/tag/v1.3.0-beta.5), does not have a code of its own yet: use its [direct link](docs/en/install.md#on-your-tv-with-downloader). See [how to allow installation on Fire TV](docs/en/install.md#on-your-tv-with-downloader).
 
 **From a computer.** Download the APK from [Releases](../../releases) and follow the [ADB installation guide](docs/en/install.md#with-a-computer).
 

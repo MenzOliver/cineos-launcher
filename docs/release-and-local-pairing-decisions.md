@@ -12,7 +12,7 @@ Status: approved design. Section 3 is implemented since 1.3.0-beta.4. Section 2 
 - Keep the public Android package ID and release signing certificate unchanged. Securely back up the signing key and its password outside the development PC; never commit or upload them to GitHub.
 - Increment Android versionCode for each distributable update. Match the tag and APK versionName, pin the exact source commit for that APK, publish its SHA-256 and signing fingerprint, and attach only the signed distributable APK.
 - Test installation and an in-place upgrade on the target Fire TV; never uninstall an existing app to force an incompatible update.
-- Stable users must not be offered test versions. Label betas as pre-releases and configure the Obtainium source to exclude them by default. Every release so far, up to 1.3.0-beta.4, is explicitly a pre-release; only beta testers should opt into pre-releases. Do not relabel a beta merely to trigger an update.
+- Stable users must not be offered test versions. Label betas as pre-releases and configure the Obtainium source to exclude them by default. Every release so far, up to 1.3.0-beta.5, is explicitly a pre-release; only beta testers should opt into pre-releases. Do not relabel a beta merely to trigger an update.
 
 ## 2. The official APK brings a TMDB token of CineOS
 
