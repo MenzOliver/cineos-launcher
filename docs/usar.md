@@ -62,8 +62,8 @@ Abra o relógio no topo da tela e escolha **Configurações**.
 - **Plano de fundo:** a arte dos títulos, **Oceano**, **Floresta** ou uma foto sua. A foto depende de um seletor de arquivos.
 - **Ordem das telas:** muda a ordem das fileiras e das abas. **OK** pega uma linha, as setas movem e **OK** solta.
 - **Aplicativos:** cria categorias e traz de volta os apps que você ocultou.
-- **Catálogo:** [token e conta do TMDB](tmdb.md) e a chave para abrir direto no título. Se você escondeu os títulos de exemplo, é aqui que eles voltam.
-- **Idioma e país:** português ou inglês, e o país dos seus serviços de streaming e da classificação indicativa. Em **Automático**, vale o da TV. Os títulos que você já guardou continuam no idioma em que foram guardados.
+- **Catálogo:** a conta do TMDB, a chave para abrir direto no título e, como opção avançada, [o seu próprio token do TMDB](tmdb.md).
+- **Idioma e país:** português ou inglês, e o país dos seus serviços de streaming e da classificação indicativa. Em **Automático**, vale o da TV. Os títulos que você já guardou passam aos poucos para o idioma atual.
 - **Cópia da biblioteca:** exporta e restaura em JSON ou CSV. Depende de um seletor de arquivos, que o Fire TV não traz de fábrica.
 - **Fire TV:** atalhos para a tela inicial da Amazon e para as configurações do aparelho.
 - **Tutorial:** mostra de novo os primeiros passos.

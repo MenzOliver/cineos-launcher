@@ -12,7 +12,7 @@ A licença MIT vale para o código e as artes feitas para o CineOS. Ela não cob
 
 ## Dados
 
-- **TMDB.** Filmes, séries, pessoas e imagens. This product uses the TMDB API but is not endorsed or certified by TMDB. O logo é do TMDB e segue as [regras de atribuição](https://www.themoviedb.org/about/logos-attribution).
+- **TMDB.** Filmes, séries, pessoas e imagens. This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB. O logo é do TMDB e segue as [regras de atribuição](https://www.themoviedb.org/about/logos-attribution).
 - **JustWatch.** Onde cada título está disponível, por meio do TMDB.
 - **Streaming Availability.** Endereços dos títulos nos serviços, só para quem cadastra uma chave.
 

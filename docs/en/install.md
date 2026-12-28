@@ -55,7 +55,7 @@ First help me check my Fire TV model and Fire OS version. CineOS requires Fire O
 
 ## First use
 
-Open CineOS from **Your Apps & Channels**. Its tutorial helps you choose your language and country, learn the remote and set up your own [TMDB token](tmdb.md). Until then, the app shows fictional demo titles.
+Open CineOS from **Your Apps & Channels**. Its tutorial helps you choose your language and country and learn the remote. From 1.3.0-beta.5 on, movies and series appear without any setup. [Your own TMDB token](tmdb.md) is optional.
 
 ![The tutorial over Home, with the next key to press](../imagens/en/tutorial.jpg)
 

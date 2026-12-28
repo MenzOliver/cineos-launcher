@@ -62,8 +62,8 @@ Open the clock at the top of the screen and choose **Settings**.
 - **Background:** title art, **Ocean**, **Forest** or a picture of yours. The picture needs a file picker.
 - **Screen order:** changes the order of the rows and the tabs. **OK** picks up a line, the arrows move it and **OK** drops it.
 - **Apps:** creates categories and brings back the apps you have hidden.
-- **Catalog:** the [TMDB token and account](tmdb.md) and the key to open at the right title. If you hid the sample titles, this is where they come back.
-- **Language and country:** Portuguese or English, and the country of your streaming services and age ratings. **Automatic** follows the TV. Titles you have already saved keep the language they were saved in.
+- **Catalog:** the TMDB account, the key to open at the right title and, as an advanced option, [your own TMDB token](tmdb.md).
+- **Language and country:** Portuguese or English, and the country of your streaming services and age ratings. **Automatic** follows the TV. Titles you have already saved move to the current language little by little.
 - **Library backup:** exports and restores as JSON or CSV. It needs a file picker, which Fire TV does not include.
 - **Fire TV:** shortcuts to the Amazon home screen and to the settings of the device.
 - **Tutorial:** shows the first steps again.

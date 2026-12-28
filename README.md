@@ -36,8 +36,8 @@ Install [Home on Fire](https://github.com/toolicious/home-on-fire) and choose **
 - **Home button.** Home on Fire redirects the button. On Fire OS 7, the switch can take up to five seconds. [Compatibility and setup](https://github.com/toolicious/home-on-fire#compatibility)
 - **Uninstalling erases the library.** Exporting uses the Android file picker, which Fire TV does not include. Installing a new version over the old one keeps everything.
 - **Opening right at the title.** Works on Netflix, Disney+ and Apple TV with a free [Streaming Availability](https://developers.movieofthenight.com) key. Prime Video and HBO Max only open the app.
-- **The account and the keys are yours.** Each person uses their own token. TMDB is free for personal, non-commercial use.
-- **Titles you have already saved** keep the language they were saved in.
+- **The TMDB catalog.** The official APK comes with a read token of CineOS, for non-commercial use. If TMDB ever refuses it, the catalog comes back with a new version of the app or with [your own token](docs/en/tmdb.md).
+- **Titles you have already saved** move to the current language little by little, within about three months of use.
 
 ## Install
 
@@ -45,7 +45,7 @@ Install [Home on Fire](https://github.com/toolicious/home-on-fire) and choose **
 
 **From a computer.** Download the APK from [Releases](../../releases) and follow the [ADB installation guide](docs/en/install.md#with-a-computer).
 
-Open CineOS. The tutorial shows the remote and helps you set up your [free TMDB token](docs/en/tmdb.md). Until then, CineOS opens your apps and shows sample titles in the place of the catalog.
+Open CineOS. From 1.3.0-beta.5 on, the catalog works the first time you open it, without any setup, and the tutorial only shows the remote. If you prefer, you can use [your own TMDB token](docs/en/tmdb.md).
 
 **Updates.** [Obtainium](docs/en/install.md#updates-with-obtainium) is the recommended update channel. While CineOS is in beta, turn on **Include prereleases** in the source options. Never uninstall CineOS to update it: uninstalling erases your library.
 
@@ -74,9 +74,9 @@ CineOS has no server, no ads and no usage tracking. The TV only talks to:
 - **TMDB**, for the catalog and the pictures. If you link your account, also for ratings, favorites and your list.
 - **Streaming Availability**, only if you add a key, to find the address of the title that is about to open.
 
-The token and the keys are stored encrypted on the TV with the Android Keystore.
+The catalog works with a read token that comes in the app and is the same for everyone. It identifies CineOS, not you. If you enter your own token or a key, they are stored encrypted on the TV with the Android Keystore. What comes from TMDB stays on the TV for six months at most. The titles of your library are asked for again before that, as long as CineOS is used with an internet connection.
 
-From 1.3.0-beta.4 on, the token can come from your phone, through a QR code. This uses a temporary local HTTP server on the TV, with a one-time code, a five-minute limit and no cloud relay. Use only a trusted home network: the local HTTP transport is not encrypted.
+If you want to use your own token, it can come from your phone, through a QR code. This uses a temporary local HTTP server on the TV, with a one-time code, a five-minute limit and no cloud relay. Use only a trusted home network: the local HTTP transport is not encrypted.
 
 ## Build
 
@@ -85,6 +85,8 @@ You need JDK 17 or 21 and the Android SDK 35. Point to the SDK in `ANDROID_HOME`
 ```sh
 ./gradlew :app:assembleDebug
 ```
+
+The repository does not include the CineOS token. The APK you build asks for yours, as in [Use your own token](docs/en/tmdb.md), or gets one at build time, as in [How to publish a version](docs/publicar.md#o-token-do-catálogo), in Portuguese.
 
 On Windows, the scripts build and install on the TV:
 
@@ -102,6 +104,6 @@ The code is under the [MIT license](LICENSE). The font, icons and libraries by o
 
 <img src="docs/imagens/tmdb.svg" alt="TMDB" width="140">
 
-This product uses the TMDB API but is not endorsed or certified by TMDB.
+This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.
 
 Streaming availability comes from JustWatch, through TMDB. CineOS is an independent project with no ties to Amazon, TMDB, JustWatch or the streaming services. Fire TV, Fire OS and the names of the services are trademarks of their owners and appear here only to say what CineOS works with.

@@ -1,8 +1,16 @@
-# Create your free TMDB token
+# Use your own TMDB token
 
 [Português](../tmdb.md) · **English**
 
-The CineOS catalog comes from [TMDB](https://www.themoviedb.org), a movie and series database kept by its community. Each person uses their own token. It is free for personal, non-commercial use. [TMDB rules](https://developer.themoviedb.org/docs/faq)
+The CineOS catalog comes from [TMDB](https://www.themoviedb.org), a movie and series database kept by its community.
+
+**From 1.3.0-beta.5 on, you do not need any of this.** The official APK comes with a CineOS token, and the catalog works the first time you open it. Using your own is an advanced option, useful in three cases:
+
+- you want the requests to go out in your name;
+- the TV says that TMDB refused the token that comes with CineOS;
+- you built the app from the source, or use 1.3.0-beta.4 or older.
+
+While your token is on the TV, it replaces the one that comes with CineOS. The token is free for personal, non-commercial use. [TMDB rules](https://developer.themoviedb.org/docs/faq)
 
 ## 1. Request access
 
@@ -24,7 +32,7 @@ The token gives access to TMDB in your name. Do not publish it or send it to any
 
 ## 3. Pair the TV with your phone
 
-From 1.3.0-beta.4 on, choose **Connect TMDB → Use QR code** at the end of the tutorial, or open the clock at the top of the screen and go to **Settings → Catalog → TMDB token**. In 1.3.0-beta.3 there is only typing, explained at the end of this section. The sample-title screen also opens setup.
+Open the clock at the top of the screen, go to **Settings → Catalog → Use my own TMDB token** and choose **Use QR code**. In a CineOS without a token of its own, such as 1.3.0-beta.4, the line is called **TMDB token**, and the end of the tutorial and the sample titles also lead to it. In 1.3.0-beta.3 there is only typing, explained at the end of this section.
 
 1. Connect your phone to the same trusted home network as the TV.
 2. Scan the QR code shown by CineOS. It opens a page hosted temporarily on the TV itself, with a link to TMDB's own account/API page.
@@ -35,6 +43,7 @@ The QR expires in five minutes and is valid for one successful pairing. The loca
 
 If your network blocks phone-to-TV connections or you cannot scan the QR, choose **Enter manually** instead. You can use the TV keyboard or the official Amazon Fire TV remote app's keyboard. Do not put the token in chat or shell history.
 
+To stop using yours, choose **Settings → Catalog → Go back to the CineOS token**. If you linked your TMDB account, you may have to link it again after changing the token.
 
 ## Optional: your TMDB account
 
@@ -50,5 +59,6 @@ With a free [Streaming Availability](https://developers.movieofthenight.com) key
 | --- | --- |
 | Paste the whole API Read Access Token | The text has a space or a line break. Copy it again |
 | TMDB refused the token | Check that it is the long token and not the API Key with 32 characters |
+| TMDB refused the token that comes with CineOS | Look for a new version in [Releases](https://github.com/MenzOliver/cineos-launcher/releases) or use your own token |
 | No connection to TMDB | Check the internet connection of the TV |
 | TMDB limited the requests | Wait a minute and try again |

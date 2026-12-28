@@ -55,7 +55,7 @@ Primeiro me ajude a conferir o modelo e a versão do Fire OS da TV. O CineOS pre
 
 ## Primeiro uso
 
-Abra o CineOS em **Seus apps e canais**. O tutorial ajuda a escolher idioma e país, conhecer o controle e cadastrar seu próprio [token do TMDB](tmdb.md). Até lá, o app mostra títulos fictícios de demonstração.
+Abra o CineOS em **Seus apps e canais**. O tutorial ajuda a escolher idioma e país e a conhecer o controle. A partir da 1.3.0-beta.5, os filmes e as séries aparecem sem cadastro. O [seu próprio token do TMDB](tmdb.md) é opcional.
 
 ![O tutorial por cima do Início, com a próxima tecla a apertar](imagens/tutorial.jpg)
 

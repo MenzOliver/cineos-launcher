@@ -1,6 +1,6 @@
 # CineOS release and local pairing decisions
 
-Status: approved design. Sections 2 and 3 are implemented since 1.3.0-beta.4. The Obtainium flow of section 1 is documented in the installation guides and still has to be verified on a physical Fire TV.
+Status: approved design. Section 3 is implemented since 1.3.0-beta.4. Section 2 was replaced on 2026-12-27, and its new form is implemented in 1.3.0-beta.5. The Obtainium flow of section 1 is documented in the installation guides and still has to be verified on a physical Fire TV.
 
 ## 1. Updates through Obtainium
 
@@ -14,11 +14,23 @@ Status: approved design. Sections 2 and 3 are implemented since 1.3.0-beta.4. Th
 - Test installation and an in-place upgrade on the target Fire TV; never uninstall an existing app to force an incompatible update.
 - Stable users must not be offered test versions. Label betas as pre-releases and configure the Obtainium source to exclude them by default. Every release so far, up to 1.3.0-beta.4, is explicitly a pre-release; only beta testers should opt into pre-releases. Do not relabel a beta merely to trigger an update.
 
-## 2. Each user supplies their own TMDB token
+## 2. The official APK brings a TMDB token of CineOS
 
-**Decision.** Never embed a shared TMDB token in the APK, source, build configuration or public release. Do not proxy TMDB traffic or credentials through a CineOS-operated server. Each user obtains and supplies their own API Read Access Token; store it on the TV through the existing Android Keystore-protected credential store.
+**Decision, 2026-12-27.** The official APK comes with a read token registered for CineOS, so the catalog works the first time the app opens, without any setup. The token is injected at build time from a local file ignored by Git, and never appears in the repository, commits, logs, screenshots or messages. Whoever builds from the source uses their own. A user can still enter a token of their own, by QR code or by typing, as an advanced option and a fallback, and it takes precedence over the embedded one. The tutorial no longer asks for it. Requests still go straight from the TV to TMDB, without a proxy or a new server. TMDB content is kept for six months at most, and the attribution stays in Settings, About, and in both READMEs.
 
-**Why.** A token embedded in an APK can be extracted; its revocation would break every installation at once. A proxy would introduce cost, upkeep, central credential handling and a single point of failure, undermining the local-first privacy model. See the [TMDB FAQ](https://developer.themoviedb.org/docs/faq) and [application authentication guide](https://developer.themoviedb.org/docs/authentication-application). TMDB registration requires accepting its terms, and the official registration guidance notes that the page is not optimized for mobile.
+**Why.** Registering on TMDB was the hardest step for ordinary users, and TMDB does not ask for one key per end user: a key identifies an application, and its use is free for non-commercial projects with attribution. The individual token was our choice, not a rule of TMDB.
+
+**Accepted risk.** A token embedded in an APK can be extracted, and its revocation would stop the catalog on every installation until a new version comes out, except for those with their own token. When TMDB refuses the embedded token, the app says so and leads to the setup of the user token, with the QR code.
+
+**Protections, 2026-12-27.** One token serves every TV, so no bug of ours may turn into a flood of requests:
+- each TV has a ceiling of requests per minute, kept across restarts, and waits for its turn above it;
+- answers and pictures are cached for as long as they are likely to stay the same, always under six months;
+- the search waits for a pause in the typing, and nothing is loaded for screens or rows that nobody opened;
+- after a 429, every request stops, for twice as long each time, with a random spread and never less than TMDB asks for.
+
+The token is also split and masked with XOR in the APK, and put together at run time, with R8 obfuscation on. This is deliberately light. It keeps away bots and the merely curious, and we know that it does not stop someone determined. The numbers are in [arquitetura.md](arquitetura.md#limite-de-consultas).
+
+**Before that, until 1.3.0-beta.4.** Each user had to supply their own token, and no shared token could be embedded, because of the same risk. A proxy remains rejected: it would introduce cost, upkeep, central credential handling and a single point of failure, undermining the local-first privacy model. See the [TMDB FAQ](https://developer.themoviedb.org/docs/faq) and [application authentication guide](https://developer.themoviedb.org/docs/authentication-application). TMDB registration requires accepting its terms, and the official registration guidance notes that the page is not optimized for mobile.
 
 ## 3. Pair the TMDB token over local Wi-Fi with a QR code
 
@@ -39,4 +51,4 @@ Status: approved design. Sections 2 and 3 are implemented since 1.3.0-beta.4. Th
 1. Documentar estas decisões e os seus motivos antes de alterar o código.
 2. Implementar o pareamento por QR Code local para cadastrar o token individual do TMDB, com página temporária na TV, código único, validade de aproximadamente cinco minutos e encerramento automático do servidor.
 3. Documentar a configuração do Obtainium: acompanhamento das Releases oficiais, pré-releases separadas, mesma assinatura e versão crescente. Confirmar o funcionamento em Fire TV físico antes de afirmar compatibilidade.
-4. Não embutir token, não criar proxy, nem usar Companion/Supabase para transferir credenciais. O token vai diretamente do celular para a TV; armazenamento protegido permanece local. A conexão HTTP local não é criptografada, portanto deve ser usada somente em rede doméstica confiável.
+4. Embutir somente no APK oficial o token do próprio CineOS, vindo de um arquivo fora do Git (decisão de 2026-12-27). Não criar proxy, nem usar Companion/Supabase para transferir credenciais. O token da pessoa vai diretamente do celular para a TV; armazenamento protegido permanece local. A conexão HTTP local não é criptografada, portanto deve ser usada somente em rede doméstica confiável.

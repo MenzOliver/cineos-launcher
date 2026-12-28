@@ -6,6 +6,14 @@
 
 - O código `3233628` leva ao APK oficial da versão 1.3.0-beta.4, e o `4526770`, ao da 1.3.0-beta.3. Os guias agora apresentam a instalação direta na TV primeiro.
 
+## 1.3.0-beta.5
+
+- O catálogo funciona na primeira abertura, sem cadastro no TMDB. O APK oficial traz um token do próprio CineOS, e o tutorial não pede mais nada.
+- Usar o seu token do TMDB continua possível, pelo QR Code ou digitando, em **Configurações → Catálogo**. Ele vale no lugar do que vem com o CineOS, e dá para voltar atrás ali mesmo.
+- Quem já tinha cadastrado um token continua com ele.
+- O que vem do TMDB fica guardado na TV por no máximo seis meses. O nome e o cartaz dos títulos da sua biblioteca se renovam aos poucos, no idioma atual.
+- O CineOS consulta menos o TMDB. Ele guarda mais na TV, tem um limite de consultas por minuto e, quando o TMDB pede para esperar, espera cada vez mais. A busca aguarda uma pausa na digitação. A tecla de busca do teclado e a seta para baixo procuram na hora.
+
 ## 1.3.0-beta.4
 
 - O tutorial agora acontece no próprio Início. Um cartão acompanha enquanto você usa o controle e mostra a próxima tecla, dos aplicativos ao cadastro do TMDB.
@@ -36,6 +44,14 @@ Primeira versão pública. Só foi testada no Fire TV Stick de 3ª geração, co
 ## Installing with Downloader
 
 - Code `3233628` points to the official 1.3.0-beta.4 APK, and `4526770` to the 1.3.0-beta.3 one. The guides now show how to install directly on the TV first.
+
+## 1.3.0-beta.5
+
+- The catalog works the first time you open the app, without a TMDB setup. The official APK comes with a CineOS token, and the tutorial no longer asks for anything.
+- You can still use your own TMDB token, by QR code or by typing, in **Settings → Catalog**. It replaces the one that comes with CineOS, and you can go back right there.
+- If you had already entered a token, it stays in use.
+- What comes from TMDB stays on the TV for six months at most. The name and the poster of the titles in your library are renewed little by little, in the current language.
+- CineOS asks TMDB less often. It keeps more on the TV, has a limit of requests per minute and, when TMDB asks it to wait, it waits longer each time. The search waits for a pause in the typing. The search key of the keyboard and the down arrow search right away.
 
 ## 1.3.0-beta.4
 

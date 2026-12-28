@@ -32,11 +32,30 @@ O `namespace` do código é `br.com.cineos.launcher`, e o identificador do aplic
 
 Os gêneros ficam salvos na TV sempre com o nome em português, e `genreName` traduz na hora de mostrar. Assim, trocar de idioma não divide um gênero em dois.
 
+## Token do TMDB
+
+`TmdbKey` escolhe com que token o `TmdbRepository` consulta o catálogo: o da pessoa, se houver um na TV, ou o que vem no APK oficial. O do APK chega em partes pelo `BuildConfig`, que não tem nenhuma em qualquer outra compilação ([como ele entra no build](publicar.md#o-token-do-catálogo)), e `TmdbKey.join` as junta. Quando o TMDB recusa o token da pessoa, a tela pede para conferir. Quando recusa o do APK, o CineOS volta aos títulos de exemplo e ao cadastro do token da pessoa, com o motivo na tela. As consultas vão direto da TV para o TMDB.
+
+## Limite de consultas
+
+O mesmo token atende todas as TVs, então nenhum defeito do CineOS pode virar uma enxurrada de consultas. Toda consulta com token passa por `TmdbRepository.pass`, e os números ficam em `RequestPace.kt`:
+
+- **Limite por TV.** `RequestLimit` deixa sair até 120 consultas depois de um descanso e, dali em diante, 60 por minuto. Nunca passam de 180 no mesmo minuto. Quem chega depois espera a vez em vez de falhar, e quem sai da tela perde o lugar. A conta continua depois de fechar e abrir o CineOS. As imagens vêm de outro servidor, sem token, e têm o próprio limite, de 300 por minuto depois das 300 primeiras.
+- **Pausa depois de uma recusa.** `RequestPause` para tudo quando o TMDB responde 429, 5xx ou recusa o token, e o que já está guardado continua na tela. A pausa dobra a cada recusa seguida: de 30 segundos a 15 minutos no 429, de 8 segundos a 5 minutos nos erros do servidor e de 1 minuto a 1 hora em um token recusado. Depois de um 429, ela só volta a ser curta com dez minutos sem outro. O `Retry-After` do TMDB é o mínimo, e um acréscimo ao acaso evita que as TVs voltem juntas. A pausa do 429 vale também depois de reabrir o CineOS e de trocar de token.
+- **Busca.** Só consulta depois de 0,9 segundo sem teclas novas, ou na hora com a tecla de busca do teclado ou a seta para baixo.
+- **Só o que está aberto.** Filmes, Séries e as sugestões pedem as próximas fileiras quando o foco chega perto delas. A única consulta sem tela é a de `TitleCopies`, uma vez por dia.
+
+## O que fica guardado do TMDB
+
+Nada passa de seis meses. `CatalogCache` guarda imagens por até 180 dias e respostas por até 60, compactadas. As sugestões do Início e `TitleFacts` nascem dessas respostas e valem por mais 120 dias, no máximo. A biblioteca, as maratonas e as recusas guardam nome, ano e cartaz, e `TitleCopies` consulta alguns títulos por dia para renovar todos em até 60 dias de uso. Notas, datas e comentários não mudam.
+
+Enquanto uma resposta é nova, a tela não consulta de novo: um dia para listas, busca, onde assistir e séries no ar, uma semana para recomendações, coleções e pessoas, e trinta dias para séries encerradas, filmes que saíram há mais de três meses, temporadas já exibidas e gêneros.
+
 ## Títulos de exemplo
 
-Sem token, `Examples` entrega 14 títulos inventados, com artes que vêm no aplicativo. Eles têm ID negativo e passam pelas mesmas portas do `TmdbRepository`, então as telas são as de verdade. Só aparecem onde não há nada real para mostrar, não abrem página e nunca são gravados.
+Sem nenhum token, `Examples` entrega 14 títulos inventados, com artes que vêm no aplicativo. Eles têm ID negativo e passam pelas mesmas portas do `TmdbRepository`, então as telas são as de verdade. Só aparecem onde não há nada real para mostrar, não abrem página e nunca são gravados.
 
-O token entra por `TmdbSetup`, com o controle ou pelo celular. Pelo celular, `TmdbPairingDialog` mostra o QR Code e mantém um `LocalPairingServer` no endereço da TV na rede da casa só enquanto a janela está aberta: por até cinco minutos, para um único token aceito. Fechar a janela, sair do CineOS ou trocar de rede encerra o servidor. Nos dois caminhos o `TmdbRepository` confere o token no TMDB antes de guardar, e o `Tour` avança quando ele chega.
+O token da pessoa entra por `TmdbSetup`, com o controle ou pelo celular. Pelo celular, `TmdbPairingDialog` mostra o QR Code e mantém um `LocalPairingServer` no endereço da TV na rede da casa só enquanto a janela está aberta: por até cinco minutos, para um único token aceito. Fechar a janela, sair do CineOS ou trocar de rede encerra o servidor. Nos dois caminhos o `TmdbRepository` confere o token no TMDB antes de guardar, e o `Tour` avança quando ele chega.
 
 ## Biblioteca
 

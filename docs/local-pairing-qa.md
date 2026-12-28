@@ -18,9 +18,22 @@ Use an isolated candidate, not the daily installation. Build with gradlew :app:a
 4. Verify manual token entry and fictional demo catalog still work when QR pairing is unavailable.
 5. Install [Obtainium](https://github.com/ImranR98/Obtainium) on the supported Fire TV. A stable-only source should not offer the current beta; only opt in to prereleases for beta testing. Verify notification, remote navigation, the actual in-place update and data retention. Do not change release visibility, tags, signature or the currently public APK as part of these tests.
 
+## Catalog without setup, from 1.3.0-beta.5 on
+
+The `built-in-window` suite of `MarathonCheck` puts a made-up token where the one of the official APK would be. It checks that the tutorial ends without asking for a token, that the sample titles are gone, that the token of the viewer takes precedence, that removing it goes back to the one of the APK, and what the app says when TMDB refuses either one. It then asks for the same page twenty times, for a thousand different ones at once, and again after a made-up 429, and counts the requests that leave the TV. It does not reach TMDB. The JVM tests in `RequestPaceTest` follow the limit and the pauses for an hour of made-up time, and `TmdbKeyTest` checks that the build has the token of `tmdb.properties` only when it should, without showing it.
+
+On a physical Fire TV, with the signed candidate:
+
+1. Install it as new, on a TV or package without data. The catalog has to load without any setup, and the tutorial must not mention a token.
+2. Install it over 1.3.0-beta.4 with a user token already entered. The library has to stay, and Settings, Catalog has to say that the user token is in use.
+3. Enter a user token, confirm that the catalog still loads, and go back to the CineOS token.
+4. Check the TMDB logo and notice in Settings, About.
+5. Search for a title at a normal pace with the keyboard of the TV. The results come after a pause in the typing, or at once with the search key and the down arrow.
+6. Go through Home, Films, Series and a few titles for some minutes. Nothing should seem to stop and wait, and no page should speak of too many requests.
+
 ## Public release gate
 
-1.3.0-beta.4 was tested on a physical Fire TV with a phone, including scanning the QR code and going through the pairing flow, but not yet with a real TMDB token. The remaining checks above — real-token submission and catalog, cold-start registration by a nontechnical person, and the Obtainium physical update — have to pass before a version is called stable. No silent updates are promised; no shared token, proxy, remote relay or new backend is introduced. HTTP pairing is not encrypted, even on the LAN.
+1.3.0-beta.4 was tested on a physical Fire TV with a phone, including scanning the QR code and going through the pairing flow, but not yet with a real TMDB token. The remaining checks above — real-token submission and catalog, cold-start registration by a nontechnical person, and the Obtainium physical update — have to pass before a version is called stable. No silent updates are promised; no proxy, remote relay or new backend is introduced. From 1.3.0-beta.5 on, the official APK brings a token of CineOS, and pairing is an advanced option. HTTP pairing is not encrypted, even on the LAN.
 
 ## Verification status, 2026-12-27
 
