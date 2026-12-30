@@ -33,7 +33,7 @@ On a physical Fire TV, with the signed candidate:
 
 ## Public release gate
 
-1.3.0-beta.5 was published as a pre-release after the automated checks on emulators. Its signed APK has not been opened on a physical Fire TV yet, so the six checks of the previous section are still to be done.
+1.3.0-beta.5 was published as a pre-release after the automated checks on emulators. Its signed APK was tested on a real Fire TV. The six checks of the previous section are still to be done.
 
 1.3.0-beta.4 was tested on a physical Fire TV with a phone, including scanning the QR code and going through the pairing flow, but not yet with a real TMDB token. The remaining checks above — real-token submission and catalog, cold-start registration by a nontechnical person, and the Obtainium physical update — have to pass before a version is called stable. No silent updates are promised; no proxy, remote relay or new backend is introduced. From 1.3.0-beta.5 on, the official APK brings a token of CineOS, and pairing is an advanced option. HTTP pairing is not encrypted, even on the LAN.
 
