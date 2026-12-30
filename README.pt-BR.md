@@ -4,15 +4,21 @@
 
 Launcher para Fire TV que junta os seus aplicativos, um catálogo de filmes e séries e o diário do que você assiste. Tudo o que você registra fica guardado na própria TV.
 
-## Aperte Home para abrir o CineOS
+**O CineOS não é um serviço de streaming.** Ele não hospeda nem transmite nenhum conteúdo. Ele organiza os seus aplicativos e um catálogo, uma lista e um diário do TMDB.
 
-Em aparelhos compatíveis com Fire OS 7 e 8, basta apertar **Home** no controle para sair de um app de streaming e voltar ao dock e à sua lista no CineOS.
+## Instalar
 
-Instale o [Home on Fire](https://github.com/toolicious/home-on-fire) e escolha **CineOS** como destino. O Home on Fire é um app separado e opcional. Você também pode configurá-lo para abrir o CineOS ao ligar o Fire TV.
+Abra o **Downloader** na TV e digite **`3950314`** para instalar o CineOS **1.3.0-beta.5**. O CineOS precisa do **Fire OS 7 ou mais novo**. **Vega OS não é compatível**. Veja [como liberar a instalação no Fire TV](docs/instalar.md#direto-na-tv-com-o-downloader).
 
 ![Início do CineOS, com um filme em destaque e os aplicativos embaixo](docs/imagens/inicio.jpg)
 
 > **Versão beta.** O CineOS foi testado em um único aparelho, o Fire TV Stick de 3ª geração.
+
+## Aperte Home para abrir o CineOS (opcional)
+
+Em aparelhos compatíveis com Fire OS 7 e 8, basta apertar **Home** no controle para sair de um app de streaming e voltar ao dock e à sua lista no CineOS.
+
+Instale o [Home on Fire](https://github.com/toolicious/home-on-fire) e escolha **CineOS** como destino. O Home on Fire é um app separado, opcional e de terceiros. Você também pode configurá-lo para abrir o CineOS ao ligar o Fire TV.
 
 ## O que ele faz
 
